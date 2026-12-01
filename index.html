@@ -986,7 +986,7 @@
         .dlc-msg-row {
             display: flex;
             flex-direction: column;
-            max-width: 84%;
+            max-width: 85%;
             animation: msgPopIn 0.22s ease;
         }
         @keyframes msgPopIn {
@@ -1021,19 +1021,13 @@
             border: 1px solid #272338;
             border-bottom-left-radius: 4px;
         }
-        .dlc-bubble a {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            background: #dc2626;
-            color: #ffffff;
-            padding: 7px 12px;
+        .dlc-bubble img.dlc-attached-img {
+            max-width: 190px;
+            max-height: 190px;
             border-radius: 10px;
-            font-size: 11.5px;
-            font-weight: 700;
-            text-decoration: none;
-            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+            display: block;
+            margin-bottom: 6px;
+            border: 1px solid rgba(255,255,255,0.2);
         }
         .dlc-time {
             font-size: 9.5px;
@@ -1067,7 +1061,7 @@
             display: grid;
             gap: 7px;
             margin-top: 8px;
-            max-height: 175px;
+            max-height: 165px;
             overflow-y: auto;
             padding-right: 2px;
         }
@@ -1129,6 +1123,20 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-shrink: 0;
+        }
+        .dlc-attach-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1c1927;
+            border: 1px solid #322b4d;
+            color: #c4b5fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
             flex-shrink: 0;
         }
         .dlc-input {
@@ -2241,12 +2249,12 @@
                 <i class="fas fa-chevron-down" id="dlc-faq-chevron"></i>
             </button>
             <div class="dlc-faq-list" id="dlc-faq-list">
-                <button type="button" class="dlc-faq-card" onclick="askQuickSupportQuestion('টাকা অ্যাড করবো কিভাবে?')">
+                <button type="button" class="dlc-faq-card" onclick="askQuickSupportQuestion('টাকা অ্যাড করছি এখনো আসে নাই / TrxID ভুলে গেছি')">
                     <div class="dlc-faq-card-left">
                         <div class="dlc-faq-ico" style="background:#3b82f6;"><i class="fas fa-wallet"></i></div>
                         <div class="dlc-faq-text">
-                            <strong>টাকা অ্যাড করবো কিভাবে?</strong>
-                            <span>অ্যাড মানি নিয়ম ও ভিডিও দেখুন</span>
+                            <strong>টাকা অ্যাড হয়নি / TrxID যাচাই</strong>
+                            <span>TrxID ও নম্বর দিয়ে অটো ব্যালেন্স চেক</span>
                         </div>
                     </div>
                     <i class="fas fa-chevron-right" style="color:#64748b;font-size:11px;"></i>
@@ -2257,7 +2265,7 @@
                         <div class="dlc-faq-ico" style="background:#8b5cf6;"><i class="fas fa-gem"></i></div>
                         <div class="dlc-faq-text">
                             <strong>কিভাবে টপআপ করবো?</strong>
-                            <span>অর্ডার করার নিয়ম ও ভিডিও দেখুন</span>
+                            <span>টপ-আপ অর্ডার করার নিয়ম জানুন</span>
                         </div>
                     </div>
                     <i class="fas fa-chevron-right" style="color:#64748b;font-size:11px;"></i>
@@ -2269,17 +2277,6 @@
                         <div class="dlc-faq-text">
                             <strong>অ্যাকাউন্ট কিভাবে খুলবো?</strong>
                             <span>রেজিস্ট্রেশন নিয়ম জানুন</span>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right" style="color:#64748b;font-size:11px;"></i>
-                </button>
-
-                <button type="button" class="dlc-faq-card" onclick="askQuickSupportQuestion('অটোমেটিক ভেরিফাই কিভাবে করবো?')">
-                    <div class="dlc-faq-card-left">
-                        <div class="dlc-faq-ico" style="background:#06b6d4;"><i class="fas fa-bolt"></i></div>
-                        <div class="dlc-faq-text">
-                            <strong>অটোমেটিক ভেরিফাই কিভাবে করবো?</strong>
-                            <span>TrxID অটো ভেরিফাই নিয়ম জানুন</span>
                         </div>
                     </div>
                     <i class="fas fa-chevron-right" style="color:#64748b;font-size:11px;"></i>
@@ -2309,8 +2306,12 @@
             </div>
         </div>
 
+        <input type="file" id="dlc-screenshot-input" accept="image/*" style="display:none;" onchange="handleChatScreenshotUpload(event)">
         <form class="dlc-input-bar" onsubmit="sendDirectLiveChatMessage(event)">
-            <input type="text" id="dlc-message-input" class="dlc-input" placeholder="আপনার বার্তা লিখুন..." autocomplete="off">
+            <button type="button" class="dlc-attach-btn" onclick="document.getElementById('dlc-screenshot-input').click()" title="স্ক্রিনশট পাঠান" aria-label="Attach Screenshot">
+                <i class="fas fa-image"></i>
+            </button>
+            <input type="text" id="dlc-message-input" class="dlc-input" placeholder="TrxID, নম্বর বা আপনার প্রশ্ন লিখুন..." autocomplete="off">
             <button type="submit" class="dlc-send-btn" aria-label="Send">
                 <i class="fas fa-paper-plane"></i>
             </button>
@@ -2534,14 +2535,6 @@
     const DEFAULT_SITE_NAME = "Qᴜɪᴄᴋ Dɪᴀᴍᴏɴᴅ";
     const DEVELOPER_TELEGRAM = "https://t.me/+RNskvby_DOUzNjA9";
     const DEFAULT_HOW_TO_ORDER_URL = "https://youtube.com/shorts/D8_ZIA8yjQo?feature=share";
-
-    // YouTube tutorial links used by the Smart Support Chat Bot
-    const SUPPORT_VIDEO_LINKS = {
-        addMoney: "https://www.youtube.com/watch?v=MPu3dZ7rorg",
-        topupOrder: "https://youtube.com/shorts/D8_ZIA8yjQo?feature=share",
-        createAccount: "https://youtube.com/shorts/D8_ZIA8yjQo?feature=share",
-        autoVerify: "https://www.youtube.com/watch?v=MPu3dZ7rorg"
-    };
 
     let liveWhatsappNumber = "8801700000000";
     let entryPopupShownThisSession = false;
@@ -2877,9 +2870,12 @@
     }
 
     // ==========================================
-    // DARK / BLACK DIRECT LIVE CHAT & SMART SUPPORT BOT
+    // DARK / BLACK DIRECT LIVE CHAT & SMART FIREBASE TRX VERIFIER BOT
     // ==========================================
     let directChatInitialized = false;
+    let awaitingTrxVerificationInfo = false;
+    let pendingTrxCandidate = '';
+    let isVerifyingTrxInFirebase = false;
 
     function syncFloatingWidgetsPosition() {
         const banner = document.getElementById('pwa-install-banner');
@@ -2900,7 +2896,7 @@
         return `${datePart} • ${timePart}`;
     }
 
-    function appendDirectChatBubble(text, sender, youtubeUrl = '') {
+    function appendDirectChatBubble(text, sender, imageDataUrl = '') {
         const container = document.getElementById('dlc-messages-area');
         if (!container) return;
 
@@ -2909,17 +2905,18 @@
 
         const bubble = document.createElement('div');
         bubble.className = 'dlc-bubble';
-        bubble.textContent = text;
 
-        if (youtubeUrl) {
-            const linkEl = document.createElement('a');
-            linkEl.href = youtubeUrl;
-            linkEl.target = '_blank';
-            linkEl.rel = 'noopener noreferrer';
-            linkEl.innerHTML = `<i class="fab fa-youtube"></i> ভিডিও দেখতে এখানে ক্লিক করুন`;
-            bubble.appendChild(document.createElement('br'));
-            bubble.appendChild(linkEl);
+        if (imageDataUrl) {
+            const imgEl = document.createElement('img');
+            imgEl.src = imageDataUrl;
+            imgEl.alt = 'Screenshot';
+            imgEl.className = 'dlc-attached-img';
+            bubble.appendChild(imgEl);
         }
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = text;
+        bubble.appendChild(textSpan);
 
         const timeEl = document.createElement('div');
         timeEl.className = 'dlc-time';
@@ -2936,8 +2933,10 @@
         if (!container) return;
         container.innerHTML = '';
         directChatInitialized = true;
+        awaitingTrxVerificationInfo = false;
+        pendingTrxCandidate = '';
         appendDirectChatBubble(
-            "আসসালামু আলাইকুম! কুইক ডায়মন্ড টপআপ সাপোর্টে স্বাগতম।\nটপআপ, টাকা অ্যাড, অ্যাকাউন্ট খোলা, অটোমেটিক ভেরিফাই, ফরগেট পাসওয়ার্ড বা অর্ডার রিজেক্ট সংক্রান্ত যেকোনো প্রশ্ন নিচে লিখুন অথবা 'সহায়তা নিন' তালিকা থেকে বেছে নিন।",
+            "আসসালামু আলাইকুম! কুইক ডায়মন্ড টপআপ সাপোর্টে স্বাগতম।\nটাকা অ্যাড/TrxID যাচাই, টপআপ, অ্যাকাউন্ট খোলা, ফরগেট পাসওয়ার্ড বা অর্ডার রিজেক্ট সংক্রান্ত যেকোনো কথা নিচে লিখুন।",
             'bot'
         );
     }
@@ -2977,9 +2976,9 @@
         const banglishHints = [
             'kivabe', 'kemon', 'ki', 'kono', 'keno', 'kore', 'korbo', 'korar', 'korle',
             'marbo', 'mare', 'marar', 'hobe', 'hocche', 'hoy', 'hoye', 'jabe', 'jabo',
-            'taka', 'tk', 'dite', 'dibo', 'pabo', 'pabe', 'paina', 'pai', 'holo',
+            'taka', 'tk', 'dite', 'dibo', 'pabo', 'pabe', 'paina', 'pai', 'holo', 'hoise', 'hoyeche',
             'khulbo', 'khulte', 'banabo', 'lagbe', 'lagle', 'dekhte', 'dekhbo',
-            'bhule', 'gechi', 'geche', 'ekta', 'amar', 'apnar', 'sir', 'vai', 'bhai'
+            'bhule', 'gechi', 'geche', 'ekta', 'amar', 'apnar', 'sir', 'vai', 'bhai', 'pathaisi', 'pathiyechi'
         ];
         const tokens = text.split(/[^a-z0-9]+/).filter(Boolean);
         if (tokens.some(word => banglishHints.includes(word))) {
@@ -2988,113 +2987,327 @@
         return 'en';
     }
 
-    function buildSmartWebsiteSupportReply(rawText) {
-        const lang = detectChatLanguageMode(rawText);
-        const t = String(rawText || '').toLowerCase().trim();
+    function extractTrxAndSenderPhone(rawText) {
+        const txt = String(rawText || '');
+        const phoneMatch = txt.match(/(?:\+?88)?01[3-9]\d{8}/);
+        const senderPhone = phoneMatch ? phoneMatch[0].replace(/^\+?88/, '') : '';
 
-        // 1. Forgot Password / ফরগেট নিয়ম
-        if (t.includes('forget') || t.includes('forgot') || t.includes('farget') || t.includes('password') || t.includes('পাসওয়ার্ড') || t.includes('পাসওয়ার্ড') || t.includes('ফরগেট')) {
-            if (lang === 'en') {
-                return {
-                    text: "How to reset a forgotten password:\n1. Tap the profile icon at the top right to open the Login screen.\n2. Enter your registered email address in the Email field.\n3. Tap 'Forgot password?' right below the password box.\n4. Check your email inbox or spam folder for the reset link and set a new password.",
-                    video: ''
-                };
+        const upperTxt = txt.toUpperCase();
+        const explicitMatch = upperTxt.match(/(?:TRX\s*ID|TRXID|TXID|TRANSACTION\s*ID)\s*[:=\-]?\s*([A-Z0-9]{6,20})/);
+        let trxId = explicitMatch ? explicitMatch[1].trim() : '';
+
+        if (!trxId) {
+            const candidates = upperTxt.match(/\b[A-Z0-9]{7,18}\b/g) || [];
+            for (const cand of candidates) {
+                if (phoneMatch && cand === phoneMatch[0].replace(/[^A-Z0-9]/g, '')) continue;
+                if (/^\d+$/.test(cand) && cand.length >= 10) continue;
+                if (/[A-Z]/.test(cand) && /[A-Z0-9]{7,18}/.test(cand)) {
+                    trxId = cand;
+                    break;
+                }
             }
+        }
+
+        return { trxId, senderPhone };
+    }
+
+    function normalizePhoneDigits(raw) {
+        let digits = String(raw || '').replace(/[^0-9]/g, '');
+        if (digits.startsWith('8801') && digits.length === 13) {
+            digits = digits.slice(2);
+        }
+        return digits;
+    }
+
+    async function verifyTrxAgainstFirebase(trxId, senderPhone) {
+        const cleanTrx = String(trxId || '').toUpperCase().trim();
+        const cleanPhone = normalizePhoneDigits(senderPhone);
+
+        if (!cleanTrx) {
             return {
-                text: "পাসওয়ার্ড ভুলে গেলে বা ফরগেট মারার নিয়ম:\n১. উপরের ডান পাশের প্রোফাইল আইকনে চাপ দিয়ে Login পেজে যান।\n২. Email ঘরে আপনার রেজিস্টার্ড ইমেইলটি লিখুন।\n৩. পাসওয়ার্ড ঘরের নিচে থাকা 'Forgot password?' লেখায় চাপ দিন।\n৪. আপনার ইমেইলের Inbox বা Spam ফোল্ডারে যাওয়া রিসেট লিংকে ঢুকে নতুন পাসওয়ার্ড সেট করুন।",
-                video: ''
+                status: 'invalid',
+                message: 'আপনি সঠিক Transaction ID (TrxID) দেননি। অনুগ্রহ করে আপনার সঠিক Transaction ID এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেই নম্বরটি লিখে দিন।'
             };
         }
 
-        // 2. Add Money / টাকা অ্যাড করার নিয়ম + YouTube লিংক
-        if (t.includes('taka') || t.includes('add money') || t.includes('addmoney') || t.includes('deposit') || t.includes('balance') || t.includes('টাকা অ্যাড') || t.includes('টাকা এড') || t.includes('ডিপোজিট') || t.includes('ব্যালেন্স')) {
-            if (lang === 'en') {
-                return {
-                    text: "How to add money to your wallet:\n1. Tap the '+' (Add Money) button in the bottom navigation bar.\n2. Enter the amount (minimum ৳10) and tap 'PROCEED TO PAYMENT'.\n3. Choose bKash, Nagad, or Rocket, send money to the given number, and submit the exact TrxID to verify.\n\nSir, you can click this link to see everything:",
-                    video: SUPPORT_VIDEO_LINKS.addMoney
-                };
+        if (!currentUser) {
+            return {
+                status: 'login_required',
+                message: 'আপনার অ্যাকাউন্টে ব্যালেন্স যোগ করার জন্য আগে লগইন করুন। উপরের প্রোফাইল আইকন থেকে লগইন করে আবার TrxID ও নম্বর দিন।'
+            };
+        }
+
+        const claimedRef = db.collection('claimedTrxIds').doc(cleanTrx);
+        const claimedSnap = await claimedRef.get();
+        if (claimedSnap.exists) {
+            return {
+                status: 'duplicate',
+                message: `এই ট্রানজেকশন আইডি (${cleanTrx}) দিয়ে আগেই ব্যালেন্স যুক্ত করা হয়েছে। একই TrxID দিয়ে দ্বিতীয়বার ব্যালেন্স অ্যাড হবে না।`
+            };
+        }
+
+        const rtdbSnap = await rtdb.ref('XNXANIKPAY').orderByChild('txid').equalTo(cleanTrx).once('value');
+        if (!rtdbSnap.exists()) {
+            return {
+                status: 'fake',
+                message: `আপনি ভুল বা মিথ্যা ট্রানজেকশন আইডি (${cleanTrx}) দিয়েছেন। আমাদের সিস্টেমে এই TrxID-এর কোনো বৈধ পেমেন্ট রেকর্ড পাওয়া যায়নি।`
+            };
+        }
+
+        let matchedRecord = null;
+        let matchedKey = null;
+        rtdbSnap.forEach((child) => {
+            if (!matchedRecord) {
+                matchedKey = child.key;
+                matchedRecord = child.val() || {};
             }
+        });
+
+        const amountToAdd = Number(matchedRecord.amount || 0);
+        if (!Number.isFinite(amountToAdd) || amountToAdd <= 0) {
             return {
-                text: "অ্যাকাউন্টে টাকা অ্যাড করার নিয়ম:\n১. নিচের মেনুর মাঝখানের '+' (Add Money) বাটনে চাপ দিন।\n২. টাকার পরিমাণ (সর্বনিম্ন ১০ টাকা) লিখে 'PROCEED TO PAYMENT'-এ চাপ দিন।\n৩. bKash, Nagad বা Rocket সিলেক্ট করে প্রাপক নম্বরে Send Money করুন এবং সঠিক TrxID বসিয়ে VERIFY চাপুন।\n\nস্যার, আপনি এই লিংকে ক্লিক করে সবকিছু দেখতে পারবেন:",
-                video: SUPPORT_VIDEO_LINKS.addMoney
+                status: 'fake',
+                message: `এই ট্রানজেকশন আইডি (${cleanTrx})-এর পেমেন্ট অ্যামাউন্ট বৈধ নয়। সঠিক TrxID ও নম্বর যাচাই করে আবার দিন।`
             };
         }
 
-        // 3. Create Account / অ্যাকাউন্ট খোলার নিয়ম + YouTube লিংক
-        if (t.includes('account') || t.includes('register') || t.includes('sign up') || t.includes('signup') || t.includes('khulbo') || t.includes('অ্যাকাউন্ট') || t.includes('একাউন্ট') || t.includes('রেজিস্ট্রেশন')) {
-            if (lang === 'en') {
-                return {
-                    text: "How to create an account:\n1. Tap the profile icon at the top right corner.\n2. Tap 'Create an account' at the bottom (or use 'Continue with Google' for one-tap signup).\n3. Enter your full name, phone number, email, and password, then tap 'Create Account'.\n\nSir, you can click this link to see everything:",
-                    video: SUPPORT_VIDEO_LINKS.createAccount
-                };
+        const recordSender = normalizePhoneDigits(
+            matchedRecord.sender || matchedRecord.from || matchedRecord.phone || matchedRecord.number || matchedRecord.mobile || ''
+        );
+        if (cleanPhone && recordSender && cleanPhone !== recordSender) {
+            return {
+                status: 'mismatch',
+                message: `আপনি যে নম্বর (${cleanPhone}) দিয়েছেন, সেটি এই ট্রানজেকশন আইডি (${cleanTrx})-এর পেমেন্ট নম্বরের সাথে মিলছে না। সঠিক নম্বর ও TrxID দিয়ে যাচাই করুন।`
+            };
+        }
+
+        if (matchedRecord.claimed === true || matchedRecord.used === true) {
+            return {
+                status: 'duplicate',
+                message: `এই ট্রানজেকশন আইডি (${cleanTrx}) আগেই ব্যবহার করা হয়েছে। দ্বিতীয়বার ব্যালেন্স অ্যাড করা সম্ভব নয়।`
+            };
+        }
+
+        const userRef = db.collection('users').doc(currentUser.uid);
+        const updatedBalance = await db.runTransaction(async (tx) => {
+            const freshClaimed = await tx.get(claimedRef);
+            if (freshClaimed.exists) {
+                throw new Error('ALREADY_CLAIMED');
             }
+            const freshUser = await tx.get(userRef);
+            const currentBal = Number(freshUser.data()?.balance) || 0;
+            const nextBal = currentBal + amountToAdd;
+
+            tx.update(userRef, { balance: nextBal });
+            tx.set(claimedRef, {
+                trxId: cleanTrx,
+                senderPhone: cleanPhone || recordSender || '',
+                amount: amountToAdd,
+                userId: currentUser.uid,
+                userEmail: currentUser.email || '',
+                claimedAt: new Date()
+            });
+            return nextBal;
+        }).catch((err) => {
+            if (err && err.message === 'ALREADY_CLAIMED') return null;
+            throw err;
+        });
+
+        if (updatedBalance === null) {
             return {
-                text: "নতুন অ্যাকাউন্ট খোলার নিয়ম:\n১. উপরের ডান পাশের প্রোফাইল আইকনে চাপ দিন।\n২. নিচে থাকা 'Create an account' লেখায় চাপ দিন (অথবা সরাসরি 'Continue with Google' দিয়েও অ্যাকাউন্ট খুলতে পারবেন)।\n৩. আপনার নাম, মোবাইল নম্বর, ইমেইল ও পাসওয়ার্ড দিয়ে 'Create Account' বাটনে চাপ দিন।\n\nস্যার, আপনি এই লিংকে ক্লিক করে সবকিছু দেখতে পারবেন:",
-                video: SUPPORT_VIDEO_LINKS.createAccount
+                status: 'duplicate',
+                message: `এই ট্রানজেকশন আইডি (${cleanTrx}) দিয়ে আগেই ব্যালেন্স যুক্ত করা হয়েছে। দ্বিতীয়বার হবে না।`
             };
         }
 
-        // 4. Automatic Verify / অটোমেটিক ভেরিফাই নিয়ম + YouTube লিংক
-        if (t.includes('verify') || t.includes('varify') || t.includes('trx') || t.includes('auto') || t.includes('ভেরিফাই') || t.includes('অটোমেটিক')) {
-            if (lang === 'en') {
-                return {
-                    text: "How automatic verification works:\n1. Send the exact selected amount via bKash, Nagad, or Rocket to the number shown on the payment step.\n2. Copy the Transaction ID (TrxID) from your payment message.\n3. Paste the exact TrxID in the box and tap 'VERIFY' — the system will verify and add your balance automatically.\n\nSir, you can click this link to see everything:",
-                    video: SUPPORT_VIDEO_LINKS.autoVerify
-                };
-            }
-            return {
-                text: "অটোমেটিক ভেরিফাই করার নিয়ম:\n১. পেমেন্ট পেজে দেখানো নম্বরে ঠিক যে পরিমাণ টাকা সিলেক্ট করেছেন, সেই পরিমাণ টাকা Send Money করুন।\n২. পেমেন্ট মেসেজ থেকে সঠিক Transaction ID (TrxID) কপি করুন।\n৩. ট্রানজেকশন আইডির ঘরে TrxID বসিয়ে 'VERIFY' বাটনে চাপ দিলে সিস্টেম অটোমেটিক যাচাই করে ব্যালেন্স যুক্ত করে দেবে।\n\nস্যার, আপনি এই লিংকে ক্লিক করে সবকিছু দেখতে পারবেন:",
-                video: SUPPORT_VIDEO_LINKS.autoVerify
-            };
+        if (matchedKey) {
+            rtdb.ref(`XNXANIKPAY/${matchedKey}`).update({
+                claimed: true,
+                claimedBy: currentUser.uid,
+                claimedAt: Date.now()
+            }).catch(() => {});
         }
 
-        // 5. Rejected / রিজেক্ট হলো কেন
-        if (t.includes('reject') || t.includes('rejected') || t.includes('cancel') || t.includes('cancelled') || t.includes('রিজেক্ট') || t.includes('বাতিল') || t.includes('ক্যান্সেল')) {
-            if (lang === 'en') {
-                return {
-                    text: "Why an order or payment gets rejected:\n1. Wrong Player ID (UID) or wrong Gmail address submitted.\n2. Incorrect Transaction ID (TrxID) or mismatched payment amount.\n3. Submitting a request without completing the payment.\n\nSolution: Check your Order History, verify your UID/TrxID carefully, and submit again with accurate details.",
-                    video: ''
-                };
-            }
-            return {
-                text: "অর্ডার বা পেমেন্ট রিজেক্ট হওয়ার সাধারণ কারণ:\n১. ভুল Player ID (UID) বা ভুল Gmail অ্যাড্রেস দেওয়া।\n২. ভুল Transaction ID (TrxID) বা কম-বেশি টাকা পাঠানো।\n৩. টাকা না পাঠিয়েই ভেরিফাই রিকোয়েস্ট সাবমিট করা।\n\nসমাধান: My Orders থেকে স্ট্যাটাস দেখে সঠিক Player ID ও সঠিক TrxID দিয়ে আবার সাবমিট করুন।",
-                video: ''
-            };
-        }
-
-        // 6. How to Topup / টপআপ হচ্ছে না
-        if (t.includes('topup') || t.includes('top up') || t.includes('diamond') || t.includes('order') || t.includes('টপআপ') || t.includes('টপ-আপ') || t.includes('ডায়মন্ড') || t.includes('ডায়মন্ড') || t.includes('অর্ডার')) {
-            if (lang === 'en') {
-                return {
-                    text: "How to top up & troubleshoot:\n1. Select your game/service from the Home screen.\n2. Choose a package, enter your exact Player ID (UID), and select Wallet Pay or Instant Pay.\n3. Tap 'Buy Now' to confirm. If a top-up is pending, check 'My Orders' for live status.\n\nSir, you can click this link to see everything:",
-                    video: SUPPORT_VIDEO_LINKS.topupOrder
-                };
-            }
-            return {
-                text: "টপআপ করার নিয়ম ও সমস্যা সমাধান:\n১. হোম পেজ থেকে আপনার পছন্দের গেম বা সার্ভিস সিলেক্ট করুন।\n২. প্যাকেজ বেছে নিয়ে সঠিক Player ID (UID) লিখুন এবং Wallet Pay বা Instant Pay সিলেক্ট করে 'Buy Now' চাপুন।\n৩. টপআপ পেন্ডিং থাকলে 'My Orders' সেকশনে গিয়ে স্ট্যাটাস চেক করুন।\n\nস্যার, আপনি এই লিংকে ক্লিক করে সবকিছু দেখতে পারবেন:",
-                video: SUPPORT_VIDEO_LINKS.topupOrder
-            };
-        }
-
-        // 7. Out-of-scope / অন্য কোনো প্রশ্ন
-        if (lang === 'en') {
-            return {
-                text: "Sorry, I can only assist with Quick Diamond Topup services—such as top-up, adding money, creating an account, automatic verification, forgotten passwords, and rejected orders. Please ask about these website topics.",
-                video: ''
-            };
-        }
         return {
-            text: "দুঃখিত, আমি শুধু কুইক ডায়মন্ড টপআপ ওয়েবসাইটের টপআপ, টাকা অ্যাড, অ্যাকাউন্ট খোলা, অটোমেটিক ভেরিফাই, ফরগেট পাসওয়ার্ড এবং অর্ডার রিজেক্ট সংক্রান্ত সহায়তা দিতে পারি। অনুগ্রহ করে এই বিষয়গুলোর মধ্যে আপনার প্রশ্নটি লিখুন।",
-            video: ''
+            status: 'done',
+            amount: amountToAdd,
+            trxId: cleanTrx,
+            balance: updatedBalance,
+            message: `Done! আপনার পেমেন্ট যাচাই কমপ্লিট হয়েছে এবং আপনার অ্যাকাউন্টে ৳${amountToAdd} টাকা অ্যাড করে দেওয়া হয়েছে। বর্তমান ব্যালেন্স: ৳${updatedBalance}।`
         };
+    }
+
+    async function runTrxVerificationFlow(trxId, senderPhone) {
+        if (isVerifyingTrxInFirebase) return;
+        isVerifyingTrxInFirebase = true;
+
+        appendDirectChatBubble(
+            `ধন্যবাদ। আপনার তথ্য যাচাই করতে আমাকে ১–২ মিনিট সময় দিন, আমি Firebase থেকে যাচাই করে আপনার টাকা অ্যাড করার কাজটি সম্পন্ন করছি...`,
+            'bot'
+        );
+
+        try {
+            const result = await verifyTrxAgainstFirebase(trxId, senderPhone);
+            setTimeout(() => {
+                appendDirectChatBubble(result.message, 'bot');
+                if (result.status === 'done' || result.status === 'duplicate') {
+                    awaitingTrxVerificationInfo = false;
+                    pendingTrxCandidate = '';
+                } else {
+                    awaitingTrxVerificationInfo = true;
+                }
+                isVerifyingTrxInFirebase = false;
+            }, 1800);
+        } catch (err) {
+            setTimeout(() => {
+                appendDirectChatBubble(
+                    'যাচাই করার সময় সাময়িক সমস্যা হয়েছে। অনুগ্রহ করে সঠিক Transaction ID ও নম্বর দিয়ে আবার চেষ্টা করুন।',
+                    'bot'
+                );
+                isVerifyingTrxInFirebase = false;
+            }, 1200);
+        }
+    }
+
+    async function processSmartBotResponse(rawText) {
+        const text = String(rawText || '').trim();
+        const lower = text.toLowerCase();
+        const lang = detectChatLanguageMode(text);
+        const extracted = extractTrxAndSenderPhone(text);
+
+        if (extracted.trxId) {
+            pendingTrxCandidate = extracted.trxId;
+        }
+
+        const isPaymentOrTrxTopic =
+            awaitingTrxVerificationInfo ||
+            Boolean(extracted.trxId) ||
+            lower.includes('trx') ||
+            lower.includes('transaction') ||
+            lower.includes('taka') ||
+            lower.includes('tk') ||
+            lower.includes('add money') ||
+            lower.includes('addmoney') ||
+            lower.includes('deposit') ||
+            lower.includes('balance') ||
+            lower.includes('bhule') ||
+            lower.includes('pathaisi') ||
+            lower.includes('pathiyechi') ||
+            lower.includes('টাকা') ||
+            lower.includes('ট্রানজেকশন') ||
+            lower.includes('ব্যালেন্স');
+
+        if (isPaymentOrTrxTopic) {
+            const targetTrx = extracted.trxId || pendingTrxCandidate;
+            const targetPhone = extracted.senderPhone;
+
+            if (targetTrx && targetPhone) {
+                await runTrxVerificationFlow(targetTrx, targetPhone);
+                return;
+            }
+
+            if (targetTrx && !targetPhone) {
+                awaitingTrxVerificationInfo = true;
+                appendDirectChatBubble(
+                    `আপনার Transaction ID (${targetTrx}) পেয়েছি। এখন অনুগ্রহ করে যে নম্বর থেকে টাকা পাঠিয়েছেন (Sender Number) সেই নম্বরটি লিখে দিন। আমি ১–২ মিনিট সময় নিয়ে যাচাই করে দিচ্ছি।`,
+                    'bot'
+                );
+                return;
+            }
+
+            if (!targetTrx && targetPhone && awaitingTrxVerificationInfo) {
+                awaitingTrxVerificationInfo = true;
+                appendDirectChatBubble(
+                    `আপনার নম্বর (${targetPhone}) পেয়েছি। এখন অনুগ্রহ করে আপনার সঠিক Transaction ID (TrxID) লিখে দিন, আমি যাচাই করে দিচ্ছি।`,
+                    'bot'
+                );
+                return;
+            }
+
+            awaitingTrxVerificationInfo = true;
+            if (lang === 'en') {
+                appendDirectChatBubble(
+                    "Please give me your Transaction ID (TrxID) and the sender number you sent the money from. Give me 1–2 minutes to verify from Firebase and add your balance.",
+                    'bot'
+                );
+            } else {
+                appendDirectChatBubble(
+                    "অনুগ্রহ করে আপনার Transaction ID (TrxID) এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেই নম্বরটি আমাকে দিন। আমাকে ১–২ মিনিট সময় দিন, আমি যাচাই করে আপনার অ্যাকাউন্টে টাকা অ্যাড করে দিচ্ছি।",
+                    'bot'
+                );
+            }
+            return;
+        }
+
+        // Greeting / Hi / Hello
+        if (/^(hi+|hello+|hey+|assalamu|salam|সালাম|হাই|হ্যালো|ভাই|আছেন)/i.test(lower)) {
+            appendDirectChatBubble(
+                lang === 'en'
+                    ? "Hello! Welcome to Quick Diamond Support. Tell me what you need—adding money/TrxID check, top-up, creating an account, password reset, or order rejection."
+                    : "আসসালামু আলাইকুম! কুইক ডায়মন্ড টপআপ সাপোর্টে স্বাগতম। বলুন, কী সাহায্য লাগবে? টাকা অ্যাড/TrxID যাচাই, টপ-আপ, নতুন অ্যাকাউন্ট, ফরগেট পাসওয়ার্ড বা রিজেক্ট—যেকোনো বিষয়ে কথা বলতে পারেন।",
+                'bot'
+            );
+            return;
+        }
+
+        // Forgot password
+        if (lower.includes('forget') || lower.includes('forgot') || lower.includes('password') || lower.includes('পাসওয়ার্ড') || lower.includes('পাসওয়ার্ড') || lower.includes('ফরগেট')) {
+            appendDirectChatBubble(
+                lang === 'en'
+                    ? "To reset a forgotten password: open Login from the top-right profile icon, enter your registered email, tap 'Forgot password?', and follow the link sent to your inbox or spam folder."
+                    : "পাসওয়ার্ড ভুলে গেলে বা ফরগেট করতে: উপরের ডান পাশের প্রোফাইল আইকন থেকে Login পেজে যান, আপনার রেজিস্টার্ড ইমেইল লিখুন, 'Forgot password?' বাটনে চাপ দিন এবং ইমেইলের Inbox বা Spam ফোল্ডার থেকে নতুন পাসওয়ার্ড সেট করুন।",
+                'bot'
+            );
+            return;
+        }
+
+        // Create account
+        if (lower.includes('account') || lower.includes('register') || lower.includes('sign up') || lower.includes('signup') || lower.includes('khulbo') || lower.includes('অ্যাকাউন্ট') || lower.includes('একাউন্ট') || lower.includes('রেজিস্ট্রেশন')) {
+            appendDirectChatBubble(
+                lang === 'en'
+                    ? "To create an account: tap the top-right profile icon, choose 'Create an account' or 'Continue with Google', fill in your details, and submit."
+                    : "নতুন অ্যাকাউন্ট খুলতে: উপরের ডান পাশের প্রোফাইল আইকনে চাপ দিন, 'Create an account' বা 'Continue with Google' সিলেক্ট করে প্রয়োজনীয় তথ্য দিয়ে অ্যাকাউন্ট তৈরি করুন।",
+                'bot'
+            );
+            return;
+        }
+
+        // Rejected order / payment
+        if (lower.includes('reject') || lower.includes('rejected') || lower.includes('cancel') || lower.includes('রিজেক্ট') || lower.includes('বাতিল')) {
+            appendDirectChatBubble(
+                lang === 'en'
+                    ? "An order or payment gets rejected if the Player ID/Gmail is incorrect, the TrxID is wrong/unmatched, or the payment amount does not match. Check My Orders and resubmit with accurate details."
+                    : "ভুল Player ID/Gmail দিলে, ভুল বা অমিল TrxID বসালে, অথবা টাকার পরিমাণ ঠিক না থাকলে অর্ডার বা পেমেন্ট রিজেক্ট হতে পারে। My Orders থেকে দেখে সঠিক তথ্য দিয়ে আবার চেষ্টা করুন।",
+                'bot'
+            );
+            return;
+        }
+
+        // Topup procedure
+        if (lower.includes('topup') || lower.includes('top up') || lower.includes('diamond') || lower.includes('order') || lower.includes('টপআপ') || lower.includes('টপ-আপ') || lower.includes('ডায়মন্ড') || lower.includes('অর্ডার')) {
+            appendDirectChatBubble(
+                lang === 'en'
+                    ? "To top up: pick your game/service on Home, select a package, enter your exact Player ID (or Gmail for subscriptions), pick Wallet Pay or Instant Pay, and tap Buy Now."
+                    : "টপআপ করতে: হোম পেজ থেকে গেম বা সার্ভিস সিলেক্ট করুন, প্যাকেজ বেছে নিয়ে সঠিক Player ID (বা সাবস্ক্রিপশনের ক্ষেত্রে Gmail) দিন, Wallet Pay বা Instant Pay সিলেক্ট করে Buy Now চাপুন।",
+                'bot'
+            );
+            return;
+        }
+
+        // Helpful fallback for any other message (never says "I cannot answer")
+        appendDirectChatBubble(
+            lang === 'en'
+                ? "Got your message! For Quick Diamond Topup help—such as checking a TrxID & sender number for balance, top-up steps, account setup, password reset, or rejected orders—share your details here and I will guide you right away."
+                : "আপনার বার্তাটি পেয়েছি! কুইক ডায়মন্ড টপআপ সংক্রান্ত যেকোনো বিষয়ে—যেমন টাকা অ্যাড/TrxID ও নম্বর যাচাই, টপআপ, অ্যাকাউন্ট খোলা, ফরগেট পাসওয়ার্ড বা রিজেক্ট নিয়ে বিস্তারিত বলুন, আমি সাথে সাথে সমাধান দিচ্ছি।",
+            'bot'
+        );
     }
 
     function askQuickSupportQuestion(questionText) {
         appendDirectChatBubble(questionText, 'user');
-        const replyObj = buildSmartWebsiteSupportReply(questionText);
         setTimeout(() => {
-            appendDirectChatBubble(replyObj.text, 'bot', replyObj.video);
-        }, 260);
+            processSmartBotResponse(questionText);
+        }, 250);
     }
 
     function sendDirectLiveChatMessage(e) {
@@ -3106,11 +3319,27 @@
 
         input.value = '';
         appendDirectChatBubble(text, 'user');
-
-        const replyObj = buildSmartWebsiteSupportReply(text);
         setTimeout(() => {
-            appendDirectChatBubble(replyObj.text, 'bot', replyObj.video);
-        }, 300);
+            processSmartBotResponse(text);
+        }, 260);
+    }
+
+    function handleChatScreenshotUpload(event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const dataUrl = ev.target?.result || '';
+            appendDirectChatBubble('সমস্যার স্ক্রিনশট পাঠানো হয়েছে।', 'user', dataUrl);
+            setTimeout(() => {
+                appendDirectChatBubble(
+                    'স্ক্রিনশটটি যুক্ত হয়েছে। যদি এটি টাকা অ্যাড বা TrxID সংক্রান্ত হয়, তবে অনুগ্রহ করে আপনার Transaction ID (TrxID) এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেই নম্বরটি লিখে দিন—আমি ১–২ মিনিট সময় নিয়ে যাচাই করে দিচ্ছি। আর অর্ডার রিজেক্ট হলে সঠিক Player ID ও TrxID যাচাই করে আবার সাবমিট করুন।',
+                    'bot'
+                );
+            }, 350);
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
     }
 
     function getBrandName() { return DEFAULT_SITE_NAME; }
