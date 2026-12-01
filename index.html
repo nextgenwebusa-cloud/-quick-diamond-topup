@@ -3623,11 +3623,67 @@
             }
         }
 
+        async function triggerAdminHandoverInRtdb(userMessage) {
+            try {
+                const roomKey = currentUser
+                    ? ('user_' + currentUser.uid)
+                    : ('guest_' + (sessionStorage.getItem('qd_guest_room_id') || (() => {
+                        const gid = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                        sessionStorage.setItem('qd_guest_room_id', gid);
+                        return gid;
+                    })()));
+
+                const metaRef = rtdb.ref(`supportChats/${roomKey}/meta`);
+                const msgRef = rtdb.ref(`supportChats/${roomKey}/messages`).push();
+
+                await Promise.all([
+                    metaRef.update({
+                        roomId: roomKey,
+                        userId: currentUser ? currentUser.uid : roomKey,
+                        userEmail: currentUser ? (currentUser.email || '') : '',
+                        userName: currentUser ? (currentUser.displayName || currentUser.email || 'User') : 'Guest User',
+                        lastMessage: userMessage,
+                        lastSender: 'user',
+                        needsAdmin: true,
+                        updatedAt: Date.now()
+                    }),
+                    msgRef.set({
+                        sender: 'user',
+                        text: userMessage,
+                        timestamp: Date.now()
+                    })
+                ]);
+            } catch (e) {
+                // Ignore RTDB handover errors so bot reply still sends smoothly
+            }
+        }
+
         async function processSmartBotResponse(rawText) {
             const text = String(rawText || '').trim();
             const lower = text.toLowerCase();
             const lang = detectChatLanguageMode(text);
             const extracted = extractTrxAndSenderPhone(text);
+
+            const wantsAdminOrManager =
+                lower.includes('অ্যাডমিন') ||
+                lower.includes('এডমিন') ||
+                lower.includes('ম্যানেজার') ||
+                /\badmin\b/.test(lower) ||
+                /\bmanager\b/.test(lower) ||
+                /\bhuman\b/.test(lower) ||
+                /\blive\s*agent\b/.test(lower) ||
+                /\bsupport\s*person\b/.test(lower);
+
+            if (wantsAdminOrManager) {
+                triggerAdminHandoverInRtdb(text);
+                appendDirectChatBubble(
+                    lang === 'en'
+                        ? "Okay, please wait a moment—your message is being transferred to the admin/manager."
+                        : "ঠিক আছে, একটু অপেক্ষা করুন—আপনার মেসেজটি অ্যাডমিন/ম্যানেজারের কাছে ট্রান্সফার করা হচ্ছে।",
+                    'bot'
+                );
+                return;
+            }
 
             if (extracted.trxId) {
                 pendingTrxCandidate = extracted.trxId;
