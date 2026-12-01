@@ -11,6 +11,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
     <style>
         * {
             font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
@@ -132,6 +133,15 @@
             padding: 2px 10px;
             border-radius: 20px;
             font-weight: 700;
+        }
+        .nav-item .badge.alert-pulse {
+            background: #ef4444;
+            color: #ffffff;
+            animation: chatAlertPulse 1.2s infinite;
+        }
+        @keyframes chatAlertPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
         }
         .nav-divider { height: 1px; background: rgba(255, 255, 255, 0.06); margin: 12px 16px; }
         .main-content {
@@ -489,6 +499,112 @@
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
         }
         .truncate-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* LIVE SUPPORT CHAT & HANDOVER STYLES IN ADMIN */
+        .admin-chat-layout {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 16px;
+            min-height: 500px;
+        }
+        @media (max-width: 860px) {
+            .admin-chat-layout { grid-template-columns: 1fr; }
+        }
+        .chat-rooms-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px;
+            max-height: 540px;
+            overflow-y: auto;
+        }
+        .chat-room-card {
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .chat-room-card:hover { border-color: #7c3aed; }
+        .chat-room-card.active {
+            border-color: #7c3aed;
+            background: #f5f3ff;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.12);
+        }
+        .chat-room-card.needs-admin {
+            border-left: 4px solid #ef4444;
+        }
+        .chat-thread-panel {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 480px;
+            max-height: 540px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+        .chat-thread-top {
+            background: #1e293b;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #334155;
+        }
+        .chat-thread-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .admin-bubble-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 82%;
+        }
+        .admin-bubble-row.user { align-self: flex-start; }
+        .admin-bubble-row.bot { align-self: flex-start; opacity: 0.9; }
+        .admin-bubble-row.admin { align-self: flex-end; align-items: flex-end; }
+        .admin-bubble {
+            padding: 10px 13px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-line;
+            word-break: break-word;
+        }
+        .admin-bubble-row.user .admin-bubble {
+            background: #1e293b;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-bottom-left-radius: 4px;
+        }
+        .admin-bubble-row.bot .admin-bubble {
+            background: #172554;
+            color: #dbeafe;
+            border: 1px solid #1d4ed8;
+            border-bottom-left-radius: 4px;
+        }
+        .admin-bubble-row.admin .admin-bubble {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-thread-inputbar {
+            background: #1e293b;
+            padding: 10px 12px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #334155;
+        }
     </style>
 </head>
 <body>
@@ -527,6 +643,10 @@
                 <button onclick="nav('user-orders')" id="btn-user-orders" class="nav-item">
                     <i class="fas fa-shopping-bag"></i> Orders
                     <span class="badge" id="order-badge">0</span>
+                </button>
+                <button onclick="nav('live-chat')" id="btn-live-chat" class="nav-item">
+                    <i class="fas fa-headset"></i> Live Support
+                    <span class="badge" id="live-chat-badge">0</span>
                 </button>
                 <button onclick="nav('users')" id="btn-users" class="nav-item">
                     <i class="fas fa-users"></i> Users
@@ -627,6 +747,51 @@
                         </button>
                     </div>
                     <div id="user-orders-list"></div>
+                </div>
+            </div>
+
+            <!-- VIEW: LIVE SUPPORT CHAT & HANDOVER -->
+            <div id="view-live-chat" class="hidden fade-in">
+                <div class="section-card">
+                    <div class="section-title">
+                        <i class="fas fa-headset"></i> Live Support Chat & Bot Handover
+                        <span id="live-chat-summary-pill" class="badge-status badge-pending" style="margin-top:0;">Waiting for activity</span>
+                    </div>
+                    <div class="admin-chat-layout">
+                        <div class="chat-rooms-panel" id="admin-chat-rooms-list">
+                            <div class="text-center py-8 text-slate-400 text-sm">Loading chats...</div>
+                        </div>
+
+                        <div class="chat-thread-panel">
+                            <div class="chat-thread-top">
+                                <div>
+                                    <div id="active-chat-user-title" style="font-size:14px;font-weight:700;color:#fff;">একটি ইউজার চ্যাট সিলেক্ট করুন</div>
+                                    <div id="active-chat-mode-label" style="font-size:11px;color:#cbd5e1;">Mode: Bot Auto-Assist</div>
+                                </div>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    <button type="button" onclick="setRoomHandoverMode('live')" class="btn-success" style="padding:6px 12px;">
+                                        <i class="fas fa-user-check"></i> Take Over (Live)
+                                    </button>
+                                    <button type="button" onclick="setRoomHandoverMode('bot')" class="btn-secondary" style="padding:6px 12px;font-size:12px;">
+                                        <i class="fas fa-robot"></i> Hand Back to Bot
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="chat-thread-messages" id="admin-chat-messages-box">
+                                <div style="text-align:center;color:#94a3b8;font-size:12px;margin:auto;">
+                                    বাম পাশ থেকে কোনো ইউজার চ্যাট সিলেক্ট করলে এখানে মেসেজ ও লাইভ রিপ্লাই অপশন দেখাবে।
+                                </div>
+                            </div>
+
+                            <form class="chat-thread-inputbar" onsubmit="sendAdminLiveReply(event)">
+                                <input type="text" id="admin-chat-reply-input" class="form-input" style="background:#0f172a;color:#fff;border-color:#334155;" placeholder="ইউজারকে সরাসরি রিপ্লাই লিখুন..." autocomplete="off">
+                                <button type="submit" class="btn-primary" style="padding:10px 18px;">
+                                    <i class="fas fa-paper-plane"></i> Send
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -941,6 +1106,7 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
+        const rtdb = firebase.database();
 
         function adminLogin() {
             const email = document.getElementById('admin-email').value.trim();
@@ -974,10 +1140,261 @@
             document.getElementById('sidebar').classList.toggle('sidebar-closed');
         }
 
+        // ==========================================
+        // LIVE SUPPORT CHAT, AUTO-NOTIFICATION & HANDOVER
+        // ==========================================
+        let adminChatRoomsMap = {};
+        let activeAdminRoomId = null;
+        let activeMessagesRef = null;
+        let lastAlertTimestampSeen = Number(sessionStorage.getItem('qd_admin_last_alert') || 0);
+
+        function playAdminChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(740, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.23);
+            } catch (e) {}
+        }
+
+        function listenToSupportChatsInAdmin() {
+            rtdb.ref('supportChats').on('value', (snap) => {
+                const rooms = [];
+                let totalUnread = 0;
+                let escalatedCount = 0;
+
+                snap.forEach((child) => {
+                    const roomId = child.key;
+                    const val = child.val() || {};
+                    const meta = val.meta || {};
+                    const unread = Number(meta.unreadForAdmin) || 0;
+                    const needsAdmin = Boolean(meta.needsAdmin);
+                    const mode = meta.mode || 'bot';
+
+                    totalUnread += unread;
+                    if (needsAdmin || mode === 'live') escalatedCount++;
+
+                    if (needsAdmin && Number(meta.alertFlag || 0) > lastAlertTimestampSeen) {
+                        lastAlertTimestampSeen = Number(meta.alertFlag || Date.now());
+                        sessionStorage.setItem('qd_admin_last_alert', String(lastAlertTimestampSeen));
+                        playAdminChime();
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'info',
+                            title: 'নতুন সাপোর্ট নোটিফিকেশন!',
+                            text: `${meta.userEmail || roomId}: ${meta.lastMessage || 'ইউজার সহায়তা চাচ্ছেন'}`,
+                            showConfirmButton: true,
+                            confirmButtonText: 'চ্যাট দেখুন',
+                            timer: 6000
+                        }).then((res) => {
+                            if (res.isConfirmed) {
+                                nav('live-chat');
+                                selectAdminChatRoom(roomId);
+                            }
+                        });
+                    }
+
+                    rooms.push({
+                        roomId,
+                        userEmail: meta.userEmail || roomId,
+                        lastMessage: meta.lastMessage || '',
+                        lastSender: meta.lastSender || '',
+                        updatedAt: Number(meta.updatedAt) || 0,
+                        unreadForAdmin: unread,
+                        needsAdmin: needsAdmin,
+                        mode: mode
+                    });
+                });
+
+                rooms.sort((a, b) => (Number(b.needsAdmin) - Number(a.needsAdmin)) || (b.updatedAt - a.updatedAt));
+                adminChatRoomsMap = {};
+                rooms.forEach(r => { adminChatRoomsMap[r.roomId] = r; });
+
+                const badgeEl = document.getElementById('live-chat-badge');
+                if (badgeEl) {
+                    const displayNum = totalUnread > 0 ? totalUnread : escalatedCount;
+                    badgeEl.innerText = String(displayNum);
+                    badgeEl.classList.toggle('alert-pulse', totalUnread > 0 || escalatedCount > 0);
+                }
+
+                const pillEl = document.getElementById('live-chat-summary-pill');
+                if (pillEl) {
+                    pillEl.innerText = `Escalated: ${escalatedCount} · Unread: ${totalUnread}`;
+                }
+
+                renderAdminChatRoomsList(rooms);
+                if (activeAdminRoomId && adminChatRoomsMap[activeAdminRoomId]) {
+                    updateActiveRoomHeaderUI(adminChatRoomsMap[activeAdminRoomId]);
+                }
+            });
+        }
+
+        function renderAdminChatRoomsList(rooms) {
+            const listEl = document.getElementById('admin-chat-rooms-list');
+            if (!listEl) return;
+
+            if (!rooms.length) {
+                listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">এখনো কোনো ইউজার সাপোর্ট চ্যাট শুরু করেনি।</div>`;
+                return;
+            }
+
+            listEl.innerHTML = rooms.map(r => {
+                const isActive = r.roomId === activeAdminRoomId;
+                const modeTag = r.mode === 'live'
+                    ? `<span class="badge-status badge-success" style="margin-top:0;">Live</span>`
+                    : (r.needsAdmin
+                        ? `<span class="badge-status badge-rejected" style="margin-top:0;">Needs Admin</span>`
+                        : `<span class="badge-status badge-pending" style="margin-top:0;">Bot</span>`);
+
+                const unreadDot = r.unreadForAdmin > 0
+                    ? `<span style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;">${r.unreadForAdmin}</span>`
+                    : '';
+
+                return `
+                    <div class="chat-room-card ${isActive ? 'active' : ''} ${r.needsAdmin ? 'needs-admin' : ''}" onclick="selectAdminChatRoom('${r.roomId.replace(/'/g, "\'")}')">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                            <strong style="font-size:12px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.userEmail}</strong>
+                            ${unreadDot}
+                        </div>
+                        <div style="font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px;">
+                            ${r.lastMessage || 'No messages'}
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            ${modeTag}
+                            <span style="font-size:10px;color:#94a3b8;">${r.updatedAt ? new Date(r.updatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : ''}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateActiveRoomHeaderUI(room) {
+            const titleEl = document.getElementById('active-chat-user-title');
+            const modeEl = document.getElementById('active-chat-mode-label');
+            if (titleEl) titleEl.innerText = room.userEmail || room.roomId;
+            if (modeEl) {
+                modeEl.innerText = room.mode === 'live'
+                    ? 'Mode: Live Admin Handover (আপনি সরাসরি কথা বলছেন)'
+                    : (room.needsAdmin ? 'Mode: Escalated to Admin (হ্যান্ডওভার অপেক্ষমাণ)' : 'Mode: Bot Auto-Assist');
+            }
+        }
+
+        function selectAdminChatRoom(roomId) {
+            activeAdminRoomId = roomId;
+            const room = adminChatRoomsMap[roomId];
+            if (room) updateActiveRoomHeaderUI(room);
+
+            rtdb.ref(`supportChats/${roomId}/meta`).update({
+                unreadForAdmin: 0
+            }).catch(() => {});
+
+            if (activeMessagesRef) {
+                activeMessagesRef.off();
+                activeMessagesRef = null;
+            }
+
+            const box = document.getElementById('admin-chat-messages-box');
+            if (box) box.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12px;margin:auto;">মেসেজ লোড হচ্ছে...</div>`;
+
+            activeMessagesRef = rtdb.ref(`supportChats/${roomId}/messages`).orderByChild('createdAt').limitToLast(120);
+            activeMessagesRef.on('value', (snap) => {
+                if (!box) return;
+                const msgs = [];
+                snap.forEach(c => msgs.push(c.val() || {}));
+
+                if (!msgs.length) {
+                    box.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12px;margin:auto;">এই চ্যাটে কোনো মেসেজ নেই।</div>`;
+                    return;
+                }
+
+                box.innerHTML = msgs.map(m => {
+                    const senderType = m.sender || 'user';
+                    const senderLabel = senderType === 'admin' ? 'Admin (You)' : (senderType === 'bot' ? 'Bot' : 'User');
+                    const imgHtml = m.image ? `<img src="${m.image}" style="max-width:180px;border-radius:8px;margin-bottom:6px;display:block;">` : '';
+                    return `
+                        <div class="admin-bubble-row ${senderType}">
+                            <span style="font-size:10px;color:#94a3b8;margin-bottom:2px;">${senderLabel}</span>
+                            <div class="admin-bubble">${imgHtml}${m.text || ''}</div>
+                            <span style="font-size:9px;color:#64748b;margin-top:2px;">${m.timeLabel || ''}</span>
+                        </div>
+                    `;
+                }).join('');
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function setRoomHandoverMode(mode) {
+            if (!activeAdminRoomId) {
+                return Swal.fire('Info', 'আগে বাম পাশ থেকে একটি ইউজার চ্যাট সিলেক্ট করুন।', 'info');
+            }
+            const isLive = mode === 'live';
+            rtdb.ref(`supportChats/${activeAdminRoomId}/meta`).update({
+                mode: isLive ? 'live' : 'bot',
+                isLiveWithAdmin: isLive,
+                needsAdmin: isLive ? false : false,
+                updatedAt: Date.now()
+            }).then(() => {
+                Swal.fire({
+                    toast: true,
+                    icon: 'success',
+                    title: isLive ? 'Live Handover চালু হয়েছে!' : 'চ্যাট আবার Bot-এ দেওয়া হয়েছে',
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 1400
+                });
+            });
+        }
+
+        function sendAdminLiveReply(e) {
+            if (e) e.preventDefault();
+            if (!activeAdminRoomId) {
+                return Swal.fire('Info', 'আগে একটি ইউজার চ্যাট সিলেক্ট করুন।', 'info');
+            }
+            const input = document.getElementById('admin-chat-reply-input');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const now = Date.now();
+            const timeLabel = `${new Date(now).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} • ${new Date(now).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+
+            rtdb.ref(`supportChats/${activeAdminRoomId}/messages`).push({
+                sender: 'admin',
+                text: text,
+                image: '',
+                createdAt: now,
+                timeLabel: timeLabel
+            });
+
+            rtdb.ref(`supportChats/${activeAdminRoomId}/meta`).update({
+                mode: 'live',
+                isLiveWithAdmin: true,
+                needsAdmin: false,
+                unreadForAdmin: 0,
+                lastMessage: text,
+                lastSender: 'admin',
+                updatedAt: now
+            });
+
+            input.value = '';
+        }
+
         const loadedTabs = new Set();
         const tabFetchers = {
             deposits: () => fetchDeposits(),
             'user-orders': () => fetchUserOrders(),
+            'live-chat': () => listenToSupportChatsInAdmin(),
             users: () => fetchUsers(),
             categories: () => fetchCategories(),
             games: () => {
@@ -993,10 +1410,11 @@
         };
 
         function nav(tab) {
-            const tabs = ['deposits', 'user-orders', 'users', 'categories', 'games', 'banners', 'tutorials', 'settings'];
+            const tabs = ['deposits', 'user-orders', 'live-chat', 'users', 'categories', 'games', 'banners', 'tutorials', 'settings'];
             const titles = {
                 deposits: ['Deposits', 'Manage all deposit requests'],
                 'user-orders': ['Orders', 'Manage all orders'],
+                'live-chat': ['Live Support', 'Auto notifications, bot handover & live user chat'],
                 users: ['Users', 'Manage all registered users'],
                 categories: ['Categories', 'Manage categories'],
                 games: ['Services & Games', 'Manage games, subscriptions & packages'],
@@ -1027,6 +1445,7 @@
         }
 
         function loadAllData() {
+            listenToSupportChatsInAdmin();
             nav('deposits');
         }
 
@@ -1328,7 +1747,7 @@
                                         </div>
                                     </div>
                                     <div class="item-actions">
-                                        <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
+                                        <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
                                             <i class="fas fa-box"></i> Manage Packages
                                         </button>
                                         <button onclick="deleteGame('${g.id}')" class="btn-danger">
@@ -1358,7 +1777,7 @@
                                     </div>
                                 </div>
                                 <div class="item-actions">
-                                    <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
+                                    <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
                                         <i class="fas fa-box"></i> Manage Packages
                                     </button>
                                     <button onclick="deleteGame('${g.id}')" class="btn-danger">
