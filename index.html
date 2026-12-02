@@ -3393,6 +3393,22 @@
             directChatInitialized = true;
             awaitingTrxVerificationInfo = false;
             pendingTrxCandidate = '';
+            isLiveAdminHandoverActive = false;
+
+            try {
+                const roomKey = typeof getOrCreateSupportRoomKeyForUser === 'function'
+                    ? getOrCreateSupportRoomKeyForUser()
+                    : '';
+                if (roomKey && typeof rtdb !== 'undefined') {
+                    rtdb.ref(`supportChats/${roomKey}/meta`).update({
+                        mode: 'bot',
+                        isLiveWithAdmin: false,
+                        needsAdmin: false,
+                        updatedAt: Date.now()
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+
             appendDirectChatBubble(
                 "আসসালামু আলাইকুম! কুইক ডায়মন্ড টপআপ সাপোর্টে স্বাগতম।\nটাকা অ্যাড/TrxID যাচাই, টপআপ, অ্যাকাউন্ট খোলা, ফরগেট পাসওয়ার্ড বা অর্ডার রিজেক্ট সংক্রান্ত যেকোনো কথা নিচে লিখুন।",
                 'bot'
@@ -3773,12 +3789,21 @@
             const text = String(rawText || '').trim();
             if (!text) return;
 
-            startListeningLiveSupportInUserChat();
-            if (await pushUserMessageToLiveSupportIfActive(text)) return;
+            try {
+                if (typeof startListeningLiveSupportInUserChat === 'function') {
+                    startListeningLiveSupportInUserChat();
+                }
+                if (typeof pushUserMessageToLiveSupportIfActive === 'function') {
+                    const sentToLive = await pushUserMessageToLiveSupportIfActive(text);
+                    if (sentToLive) return;
+                }
+            } catch (e) {}
 
             const lower = text.toLowerCase();
-            const lang = detectChatLanguageMode(text);
-            const extracted = extractTrxAndSenderPhone(text);
+            const lang = typeof detectChatLanguageMode === 'function' ? detectChatLanguageMode(text) : 'bn';
+            const extracted = typeof extractTrxAndSenderPhone === 'function'
+                ? extractTrxAndSenderPhone(text)
+                : { trxId: '', senderPhone: '' };
 
             if (extracted.trxId) {
                 pendingTrxCandidate = extracted.trxId;
@@ -3794,14 +3819,19 @@
                 /\blive\s*agent\b/.test(lower) ||
                 /\bsupport\s*person\b/.test(lower);
 
-            const isTopupStep =
-                lower.includes('কিভাবে টপআপ') ||
-                lower.includes('টপআপ করবো') ||
-                lower.includes('টপ-আপ') ||
-                lower.includes('topup') ||
-                lower.includes('top up') ||
-                lower.includes('ডায়মন্ড') ||
-                lower.includes('অর্ডার');
+            const isRejectStep =
+                lower.includes('রিজেক্ট') ||
+                lower.includes('reject') ||
+                lower.includes('বাতিল') ||
+                lower.includes('cancel');
+
+            const isForgetStep =
+                lower.includes('ফরগেট') ||
+                lower.includes('পাসওয়ার্ড ভুলে') ||
+                lower.includes('পাসওয়ার্ড ভুলে') ||
+                lower.includes('forget') ||
+                lower.includes('forgot') ||
+                lower.includes('password');
 
             const isAccountStep =
                 lower.includes('অ্যাকাউন্ট কিভাবে') ||
@@ -3815,26 +3845,24 @@
                 lower.includes('sign up') ||
                 lower.includes('khulbo');
 
-            const isForgetStep =
-                lower.includes('ফরগেট') ||
-                lower.includes('পাসওয়ার্ড ভুলে') ||
-                lower.includes('পাসওয়ার্ড ভুলে') ||
-                lower.includes('forget') ||
-                lower.includes('forgot') ||
-                lower.includes('password');
-
-            const isRejectStep =
-                lower.includes('রিজেক্ট') ||
-                lower.includes('reject') ||
-                lower.includes('বাতিল') ||
-                lower.includes('cancel');
+            const isTopupStep =
+                lower.includes('কিভাবে টপআপ') ||
+                lower.includes('টপআপ করবো') ||
+                lower.includes('টপ-আপ') ||
+                lower.includes('topup') ||
+                lower.includes('top up') ||
+                lower.includes('ডায়মন্ড');
 
             const isGreetingStep = /^(hi+|hello+|hey+|assalamu|salam|সালাম|হাই|হ্যালো|ভাই|আছেন)/i.test(lower);
 
             if (wantsAdminOrManager) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
-                await triggerAdminHandoverInRtdb(text, true);
+                try {
+                    if (typeof triggerAdminHandoverInRtdb === 'function') {
+                        await triggerAdminHandoverInRtdb(text, true);
+                    }
+                } catch (e) {}
                 appendDirectChatBubble(
                     "স্যার একটু অপেক্ষা করুন আপনার মেসেজটি ট্রান্সফার করা হচ্ছে অতি শীঘ্রই ম্যানেজার আপনার সাথে যোগাযোগ করবে।",
                     'bot'
@@ -3854,33 +3882,20 @@
                 return;
             }
 
-            // ধাপ ১: কিভাবে টপআপ করবো?
-            if (isTopupStep) {
+            // অর্ডার বা পেমেন্ট রিজেক্ট হলো কেন?
+            if (isRejectStep) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
                 appendDirectChatBubble(
                     lang === 'en'
-                        ? "To top up: pick your game/service on Home, select a package, enter your exact Player ID (or Gmail for subscriptions), pick Wallet Pay or Instant Pay, and tap Buy Now."
-                        : "টপআপ করতে: হোম পেজ থেকে গেম বা সার্ভিস সিলেক্ট করুন, প্যাকেজ বেছে নিয়ে সঠিক Player ID (বা সাবস্ক্রিপশনের ক্ষেত্রে Gmail) দিন, Wallet Pay বা Instant Pay সিলেক্ট করে Buy Now চাপুন।",
+                        ? "An order or payment gets rejected if the Player ID/Gmail is incorrect, the TrxID is wrong/unmatched, or the payment amount does not match. Check My Orders and resubmit with accurate details."
+                        : "ভুল Player ID/Gmail দিলে, ভুল বা অমিল TrxID বসালে, অথবা টাকার পরিমাণ ঠিক না থাকলে অর্ডার বা পেমেন্ট রিজেক্ট হতে পারে। My Orders থেকে দেখে সঠিক তথ্য দিয়ে আবার চেষ্টা করুন।",
                     'bot'
                 );
                 return;
             }
 
-            // ধাপ ২: অ্যাকাউন্ট কিভাবে খুলবো?
-            if (isAccountStep) {
-                awaitingTrxVerificationInfo = false;
-                pendingTrxCandidate = '';
-                appendDirectChatBubble(
-                    lang === 'en'
-                        ? "To create an account: tap the top-right profile icon, choose 'Create an account' or 'Continue with Google', fill in your details, and submit."
-                        : "নতুন অ্যাকাউন্ট খুলতে: উপরের ডান পাশের প্রোফাইল আইকনে চাপ দিন, 'Create an account' বা 'Continue with Google' সিলেক্ট করে প্রয়োজনীয় তথ্য দিয়ে অ্যাকাউন্ট তৈরি করুন।",
-                    'bot'
-                );
-                return;
-            }
-
-            // ধাপ ৩: পাসওয়ার্ড ভুলে গেছি, কিভাবে ফরগেট মারবো?
+            // পাসওয়ার্ড ভুলে গেছি, কিভাবে ফরগেট মারবো?
             if (isForgetStep) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
@@ -3893,14 +3908,27 @@
                 return;
             }
 
-            // ধাপ ৪: অর্ডার বা পেমেন্ট রিজেক্ট হলো কেন?
-            if (isRejectStep) {
+            // অ্যাকাউন্ট কিভাবে খুলবো?
+            if (isAccountStep) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
                 appendDirectChatBubble(
                     lang === 'en'
-                        ? "An order or payment gets rejected if the Player ID/Gmail is incorrect, the TrxID is wrong/unmatched, or the payment amount does not match. Check My Orders and resubmit with accurate details."
-                        : "ভুল Player ID/Gmail দিলে, ভুল বা অমিল TrxID বসালে, অথবা টাকার পরিমাণ ঠিক না থাকলে অর্ডার বা পেমেন্ট রিজেক্ট হতে পারে। My Orders থেকে দেখে সঠিক তথ্য দিয়ে আবার চেষ্টা করুন।",
+                        ? "To create an account: tap the top-right profile icon, choose 'Create an account' or 'Continue with Google', fill in your details, and submit."
+                        : "নতুন অ্যাকাউন্ট খুলতে: উপরের ডান পাশের প্রোফাইল আইকনে চাপ দিন, 'Create an account' বা 'Continue with Google' সিলেক্ট করে প্রয়োজনীয় তথ্য দিয়ে অ্যাকাউন্ট তৈরি করুন।",
+                    'bot'
+                );
+                return;
+            }
+
+            // কিভাবে টপআপ করবো?
+            if (isTopupStep) {
+                awaitingTrxVerificationInfo = false;
+                pendingTrxCandidate = '';
+                appendDirectChatBubble(
+                    lang === 'en'
+                        ? "To top up: pick your game/service on Home, select a package, enter your exact Player ID (or Gmail for subscriptions), pick Wallet Pay or Instant Pay, and tap Buy Now."
+                        : "টপআপ করতে: হোম পেজ থেকে গেম বা সার্ভিস সিলেক্ট করুন, প্যাকেজ বেছে নিয়ে সঠিক Player ID (বা সাবস্ক্রিপশনের ক্ষেত্রে Gmail) দিন, Wallet Pay বা Instant Pay সিলেক্ট করে Buy Now চাপুন।",
                     'bot'
                 );
                 return;
@@ -3917,7 +3945,7 @@
                 const targetTrx = extracted.trxId || pendingTrxCandidate;
                 const targetPhone = extracted.senderPhone;
 
-                if (targetTrx && targetPhone) {
+                if (targetTrx && targetPhone && typeof runTrxVerificationFlow === 'function') {
                     await runTrxVerificationFlow(targetTrx, targetPhone);
                     return;
                 }
@@ -3951,7 +3979,11 @@
             // লজিকের বাইরের যেকোনো কথা বা অ্যাডমিনের সাথে কথা বলতে চাইলে হ্যান্ডওভার মেসেজ
             awaitingTrxVerificationInfo = false;
             pendingTrxCandidate = '';
-            await triggerAdminHandoverInRtdb(text, true);
+            try {
+                if (typeof triggerAdminHandoverInRtdb === 'function') {
+                    await triggerAdminHandoverInRtdb(text, true);
+                }
+            } catch (e) {}
             appendDirectChatBubble(
                 "স্যার একটু অপেক্ষা করুন আপনার মেসেজটি ট্রান্সফার করা হচ্ছে অতি শীঘ্রই ম্যানেজার আপনার সাথে যোগাযোগ করবে।",
                 'bot'
