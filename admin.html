@@ -1262,7 +1262,7 @@
                     : '';
 
                 return `
-                    <div class="chat-room-card ${isActive ? 'active' : ''} ${r.needsAdmin ? 'needs-admin' : ''}" onclick="selectAdminChatRoom('${r.roomId.replace(/'/g, "\'")}')">
+                    <div class="chat-room-card ${isActive ? 'active' : ''} ${r.needsAdmin ? 'needs-admin' : ''}" onclick="selectAdminChatRoom('${r.roomId.replace(/'/g, "\\'")}')">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <strong style="font-size:12px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.userEmail}</strong>
                             ${unreadDot}
@@ -1342,7 +1342,7 @@
             rtdb.ref(`supportChats/${activeAdminRoomId}/meta`).update({
                 mode: isLive ? 'live' : 'bot',
                 isLiveWithAdmin: isLive,
-                needsAdmin: isLive ? false : false,
+                needsAdmin: false,
                 updatedAt: Date.now()
             }).then(() => {
                 Swal.fire({
@@ -1356,43 +1356,61 @@
             });
         }
 
+        function sendAdminLiveReply(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('admin-chat-reply-input');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            if (!activeAdminRoomId) {
+                return Swal.fire('Info', 'আগে বাম পাশ থেকে একটি ইউজার চ্যাট সিলেক্ট করুন।', 'info');
+            }
+            input.value = '';
+            sendAdminLiveTextMessage(activeAdminRoomId, text, 'Admin');
+        }
+
         // অ্যাডমিন লাইভ চ্যাট হ্যান্ডলার (শুধু টেক্সট মেসেজ)
-function sendAdminLiveTextMessage(roomId, textValue, adminName = 'Admin') {
-  const cleanText = (textValue || '').trim();
-  if (!roomId || !cleanText || !window.firebase || !firebase.database) return;
+        function sendAdminLiveTextMessage(roomId, textValue, adminName = 'Admin') {
+            const cleanText = (textValue || '').trim();
+            if (!roomId || !cleanText || !window.firebase || !firebase.database) return;
 
-  const now = Date.now();
-  const timeLabel = new Date(now).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+            const now = Date.now();
+            const timeLabel = new Date(now).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
 
-  const msgRef = firebase.database().ref(`supportChats/${roomId}/messages`).push();
-  return msgRef.set({
-    sender: 'admin',
-    senderName: adminName,
-    text: cleanText,
-    createdAt: now,
-    timestamp: now,
-    timeLabel: timeLabel
-  }).then(() => {
-    return firebase.database().ref(`supportChats/${roomId}/meta`).update({
-      mode: 'live',
-      lastMessage: cleanText,
-      lastSender: 'admin',
-      updatedAt: now
-    });
-  });
-}
+            const msgRef = firebase.database().ref(`supportChats/${roomId}/messages`).push();
+            return msgRef.set({
+                sender: 'admin',
+                senderName: adminName,
+                text: cleanText,
+                createdAt: now,
+                timestamp: now,
+                timeLabel: timeLabel
+            }).then(() => {
+                return firebase.database().ref(`supportChats/${roomId}/meta`).update({
+                    mode: 'live',
+                    isLiveWithAdmin: true,
+                    needsAdmin: false,
+                    unreadForAdmin: 0,
+                    lastMessage: cleanText,
+                    lastSender: 'admin',
+                    updatedAt: now
+                });
+            });
+        }
 
-function setAdminLiveHandoverMode(roomId, mode = 'live') {
-  if (!roomId || !window.firebase || !firebase.database) return;
-  return firebase.database().ref(`supportChats/${roomId}/meta`).update({
-    mode: mode, // 'live' অথবা 'bot'
-    updatedAt: Date.now()
-  });
-}
-
+        function setAdminLiveHandoverMode(roomId, mode = 'live') {
+            if (!roomId || !window.firebase || !firebase.database) return;
+            const isLive = mode === 'live';
+            return firebase.database().ref(`supportChats/${roomId}/meta`).update({
+                mode: mode, // 'live' অথবা 'bot'
+                isLiveWithAdmin: isLive,
+                needsAdmin: false,
+                updatedAt: Date.now()
+            });
+        }
 
         const loadedTabs = new Set();
         const tabFetchers = {
@@ -1751,7 +1769,7 @@ function setAdminLiveHandoverMode(roomId, mode = 'live') {
                                         </div>
                                     </div>
                                     <div class="item-actions">
-                                        <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
+                                        <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
                                             <i class="fas fa-box"></i> Manage Packages
                                         </button>
                                         <button onclick="deleteGame('${g.id}')" class="btn-danger">
@@ -1781,7 +1799,7 @@ function setAdminLiveHandoverMode(roomId, mode = 'live') {
                                     </div>
                                 </div>
                                 <div class="item-actions">
-                                    <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
+                                    <button onclick="manageProducts('${g.id}','${g.name.replace(/'/g, "\\'")}','${g.type || 'uid'}')" class="btn-primary" style="padding:6px 14px;font-size:12px;">
                                         <i class="fas fa-box"></i> Manage Packages
                                     </button>
                                     <button onclick="deleteGame('${g.id}')" class="btn-danger">

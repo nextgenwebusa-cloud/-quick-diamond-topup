@@ -3623,52 +3623,159 @@
             }
         }
 
-        // ইউজারের লাইভ অ্যাডমিন রিপ্লাই রিসিভার (শুধু টেক্সট মেসেজ)
-const shownLiveAdminMsgIds = new Set();
-const liveChatListenStartTime = Date.now() - 5000;
+        // ইউজারের লাইভ অ্যাডমিন হ্যান্ডওভার, মেসেজ পুশ এবং অ্যাডমিন রিপ্লাই রিসিভার
+        const shownLiveAdminMsgIds = new Set();
+        const liveChatListenStartTime = Date.now() - 5000;
+        let activeUserSupportRoomKey = '';
+        let activeUserSupportMsgsRef = null;
+        let activeUserSupportModeRef = null;
+        let isLiveAdminHandoverActive = false;
 
-function getCurrentSupportRoomKeyForUser() {
-  if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) {
-    return 'user_' + currentUser.uid;
-  }
-  const existingGuestId = sessionStorage.getItem('qd_guest_room_id');
-  return existingGuestId ? ('guest_' + existingGuestId) : '';
-}
+        function getOrCreateSupportRoomKeyForUser() {
+            if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) {
+                return 'user_' + currentUser.uid;
+            }
+            let existingGuestId = sessionStorage.getItem('qd_guest_room_id');
+            if (!existingGuestId) {
+                existingGuestId = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                sessionStorage.setItem('qd_guest_room_id', existingGuestId);
+            }
+            return 'guest_' + existingGuestId;
+        }
 
-function listenLiveAdminMessagesInUserChat() {
-  const roomKey = getCurrentSupportRoomKeyForUser();
-  if (!roomKey || typeof rtdb === 'undefined') return;
+        function startListeningLiveSupportInUserChat() {
+            const roomKey = getOrCreateSupportRoomKeyForUser();
+            if (!roomKey || typeof rtdb === 'undefined') return;
+            if (activeUserSupportRoomKey === roomKey && activeUserSupportMsgsRef) return;
 
-  const msgsRef = rtdb.ref(`supportChats/${roomKey}/messages`);
-  msgsRef.off();
-  msgsRef.on('child_added', (snapshot) => {
-    const msgId = snapshot.key;
-    const data = snapshot.val();
-    if (!data || shownLiveAdminMsgIds.has(msgId)) return;
+            if (activeUserSupportMsgsRef) activeUserSupportMsgsRef.off();
+            if (activeUserSupportModeRef) activeUserSupportModeRef.off();
 
-    const msgTime = data.createdAt || data.timestamp || 0;
-    if (data.sender === 'admin' && data.text && msgTime >= liveChatListenStartTime) {
-      shownLiveAdminMsgIds.add(msgId);
-      if (typeof appendDirectChatBubble === 'function') {
-        appendDirectChatBubble(data.text, 'bot');
-      }
-    }
-  });
-}
+            activeUserSupportRoomKey = roomKey;
+            activeUserSupportModeRef = rtdb.ref(`supportChats/${roomKey}/meta/mode`);
+            activeUserSupportModeRef.on('value', (snap) => {
+                isLiveAdminHandoverActive = (snap.val() === 'live');
+            });
 
-async function isLiveAdminHandoverActiveNow() {
-  const roomKey = getCurrentSupportRoomKeyForUser();
-  if (!roomKey || typeof rtdb === 'undefined') return false;
-  const snap = await rtdb.ref(`supportChats/${roomKey}/meta/mode`).once('value');
-  return snap.val() === 'live';
-}
+            activeUserSupportMsgsRef = rtdb.ref(`supportChats/${roomKey}/messages`);
+            activeUserSupportMsgsRef.on('child_added', (snapshot) => {
+                const msgId = snapshot.key;
+                const data = snapshot.val();
+                if (!data || shownLiveAdminMsgIds.has(msgId)) return;
 
-setTimeout(listenLiveAdminMessagesInUserChat, 1000);
-      
-     
+                const msgTime = data.createdAt || data.timestamp || 0;
+                if (data.sender === 'admin' && data.text && msgTime >= liveChatListenStartTime) {
+                    shownLiveAdminMsgIds.add(msgId);
+                    if (typeof window.renderAdminChatReply === 'function') {
+                        window.renderAdminChatReply(data.text, data.senderName || 'Admin');
+                    } else if (typeof appendDirectChatBubble === 'function') {
+                        appendDirectChatBubble(data.text, 'bot');
+                    }
+                }
+            });
+        }
+
+        async function triggerAdminHandoverInRtdb(userMessage, forceLive = true) {
+            try {
+                const roomKey = getOrCreateSupportRoomKeyForUser();
+                if (!roomKey || typeof rtdb === 'undefined') return;
+                startListeningLiveSupportInUserChat();
+
+                const now = Date.now();
+                const metaRef = rtdb.ref(`supportChats/${roomKey}/meta`);
+                const msgRef = rtdb.ref(`supportChats/${roomKey}/messages`).push();
+
+                const metaUpdate = {
+                    roomId: roomKey,
+                    userId: (typeof currentUser !== 'undefined' && currentUser) ? currentUser.uid : roomKey,
+                    userEmail: (typeof currentUser !== 'undefined' && currentUser && currentUser.email) ? currentUser.email : '',
+                    userName: (typeof currentUser !== 'undefined' && currentUser)
+                        ? (currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'User'))
+                        : 'Guest User',
+                    lastMessage: userMessage,
+                    lastSender: 'user',
+                    needsAdmin: true,
+                    updatedAt: now
+                };
+                if (forceLive) {
+                    metaUpdate.mode = 'live';
+                    metaUpdate.isLiveWithAdmin = true;
+                    isLiveAdminHandoverActive = true;
+                }
+
+                await Promise.all([
+                    metaRef.update(metaUpdate),
+                    msgRef.set({
+                        sender: 'user',
+                        text: userMessage,
+                        createdAt: now,
+                        timestamp: now
+                    })
+                ]);
+            } catch (e) {
+                console.warn('RTDB handover sync error:', e);
+            }
+        }
+
+        async function pushUserMessageToLiveSupportIfActive(userMessage) {
+            try {
+                const roomKey = getOrCreateSupportRoomKeyForUser();
+                if (!roomKey || typeof rtdb === 'undefined') return false;
+                startListeningLiveSupportInUserChat();
+
+                let liveNow = isLiveAdminHandoverActive;
+                if (!liveNow) {
+                    const snap = await rtdb.ref(`supportChats/${roomKey}/meta/mode`).once('value');
+                    liveNow = (snap.val() === 'live');
+                    isLiveAdminHandoverActive = liveNow;
+                }
+                if (!liveNow) return false;
+
+                const now = Date.now();
+                await Promise.all([
+                    rtdb.ref(`supportChats/${roomKey}/meta`).update({
+                        roomId: roomKey,
+                        lastMessage: userMessage,
+                        lastSender: 'user',
+                        needsAdmin: true,
+                        updatedAt: now
+                    }),
+                    rtdb.ref(`supportChats/${roomKey}/messages`).push().set({
+                        sender: 'user',
+                        text: userMessage,
+                        createdAt: now,
+                        timestamp: now
+                    })
+                ]);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function isLiveAdminHandoverActiveNow() {
+            const roomKey = getOrCreateSupportRoomKeyForUser();
+            if (!roomKey || typeof rtdb === 'undefined') return false;
+            if (isLiveAdminHandoverActive) return true;
+            const snap = await rtdb.ref(`supportChats/${roomKey}/meta/mode`).once('value');
+            isLiveAdminHandoverActive = (snap.val() === 'live');
+            return isLiveAdminHandoverActive;
+        }
+
+        setTimeout(startListeningLiveSupportInUserChat, 800);
+        if (typeof auth !== 'undefined' && auth && typeof auth.onAuthStateChanged === 'function') {
+            auth.onAuthStateChanged(() => {
+                setTimeout(startListeningLiveSupportInUserChat, 300);
+            });
+        }
 
         async function processSmartBotResponse(rawText) {
-             if (await isLiveAdminHandoverActiveNow()) return;
+            const text = String(rawText || '').trim();
+            if (!text) return;
+
+            startListeningLiveSupportInUserChat();
+            if (await pushUserMessageToLiveSupportIfActive(text)) return;
+
             const lower = text.toLowerCase();
             const lang = detectChatLanguageMode(text);
             const extracted = extractTrxAndSenderPhone(text);
@@ -3684,11 +3791,11 @@ setTimeout(listenLiveAdminMessagesInUserChat, 1000);
                 /\bsupport\s*person\b/.test(lower);
 
             if (wantsAdminOrManager) {
-                triggerAdminHandoverInRtdb(text);
+                await triggerAdminHandoverInRtdb(text, true);
                 appendDirectChatBubble(
                     lang === 'en'
-                        ? "Okay, please wait a moment—your message is being transferred to the admin/manager."
-                        : "ঠিক আছে, একটু অপেক্ষা করুন—আপনার মেসেজটি অ্যাডমিন/ম্যানেজারের কাছে ট্রান্সফার করা হচ্ছে।",
+                        ? "Please wait a moment sir, your message is being transferred to the admin. An admin will contact you shortly."
+                        : "একটু অপেক্ষা করুন স্যার, মেসেজটি অ্যাডমিনের কাছে ট্রান্সফার করা হচ্ছে। অ্যাডমিন শীঘ্রই আপনার সাথে যোগাযোগ করবে।",
                     'bot'
                 );
                 return;
@@ -3789,10 +3896,11 @@ setTimeout(listenLiveAdminMessagesInUserChat, 1000);
                 return;
             }
 
+            await triggerAdminHandoverInRtdb(text, true);
             appendDirectChatBubble(
                 lang === 'en'
-                    ? "Got your message! For Quick Diamond Topup help—such as checking a TrxID & sender number for balance, top-up steps, account setup, password reset, or rejected orders—share your details here and I will guide you right away."
-                    : "আপনার বার্তাটি পেয়েছি! কুইক ডায়মন্ড টপআপ সংক্রান্ত যেকোনো বিষয়ে—যেমন টাকা অ্যাড/TrxID ও নম্বর যাচাই, টপ-আপ, অ্যাকাউন্ট খোলা, ফরগেট পাসওয়ার্ড বা রিজেক্ট নিয়ে বিস্তারিত বলুন, আমি সাথে সাথে সমাধান দিচ্ছি।",
+                    ? "Please wait a moment sir, your message is being transferred to the admin. An admin will contact you shortly."
+                    : "একটু অপেক্ষা করুন স্যার, মেসেজটি অ্যাডমিনের কাছে ট্রান্সফার করা হচ্ছে। অ্যাডমিন শীঘ্রই আপনার সাথে যোগাযোগ করবে।",
                 'bot'
             );
         }
