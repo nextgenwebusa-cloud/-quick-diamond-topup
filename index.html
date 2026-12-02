@@ -3623,43 +3623,52 @@
             }
         }
 
-        async function triggerAdminHandoverInRtdb(userMessage) {
-            try {
-                const roomKey = currentUser
-                    ? ('user_' + currentUser.uid)
-                    : ('guest_' + (sessionStorage.getItem('qd_guest_room_id') || (() => {
-                        const gid = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-                        sessionStorage.setItem('qd_guest_room_id', gid);
-                        return gid;
-                    })()));
+        // ইউজারের লাইভ অ্যাডমিন রিপ্লাই রিসিভার (শুধু টেক্সট মেসেজ)
+const shownLiveAdminMsgIds = new Set();
+const liveChatListenStartTime = Date.now() - 5000;
 
-                const metaRef = rtdb.ref(`supportChats/${roomKey}/meta`);
-                const msgRef = rtdb.ref(`supportChats/${roomKey}/messages`).push();
+function getCurrentSupportRoomKeyForUser() {
+  if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) {
+    return 'user_' + currentUser.uid;
+  }
+  const existingGuestId = sessionStorage.getItem('qd_guest_room_id');
+  return existingGuestId ? ('guest_' + existingGuestId) : '';
+}
 
-                await Promise.all([
-                    metaRef.update({
-                        roomId: roomKey,
-                        userId: currentUser ? currentUser.uid : roomKey,
-                        userEmail: currentUser ? (currentUser.email || '') : '',
-                        userName: currentUser ? (currentUser.displayName || currentUser.email || 'User') : 'Guest User',
-                        lastMessage: userMessage,
-                        lastSender: 'user',
-                        needsAdmin: true,
-                        updatedAt: Date.now()
-                    }),
-                    msgRef.set({
-                        sender: 'user',
-                        text: userMessage,
-                        timestamp: Date.now()
-                    })
-                ]);
-            } catch (e) {
-                // Ignore RTDB handover errors so bot reply still sends smoothly
-            }
-        }
+function listenLiveAdminMessagesInUserChat() {
+  const roomKey = getCurrentSupportRoomKeyForUser();
+  if (!roomKey || typeof rtdb === 'undefined') return;
+
+  const msgsRef = rtdb.ref(`supportChats/${roomKey}/messages`);
+  msgsRef.off();
+  msgsRef.on('child_added', (snapshot) => {
+    const msgId = snapshot.key;
+    const data = snapshot.val();
+    if (!data || shownLiveAdminMsgIds.has(msgId)) return;
+
+    const msgTime = data.createdAt || data.timestamp || 0;
+    if (data.sender === 'admin' && data.text && msgTime >= liveChatListenStartTime) {
+      shownLiveAdminMsgIds.add(msgId);
+      if (typeof appendDirectChatBubble === 'function') {
+        appendDirectChatBubble(data.text, 'bot');
+      }
+    }
+  });
+}
+
+async function isLiveAdminHandoverActiveNow() {
+  const roomKey = getCurrentSupportRoomKeyForUser();
+  if (!roomKey || typeof rtdb === 'undefined') return false;
+  const snap = await rtdb.ref(`supportChats/${roomKey}/meta/mode`).once('value');
+  return snap.val() === 'live';
+}
+
+setTimeout(listenLiveAdminMessagesInUserChat, 1000);
+      
+     
 
         async function processSmartBotResponse(rawText) {
-            const text = String(rawText || '').trim();
+             if (await isLiveAdminHandoverActiveNow()) return;
             const lower = text.toLowerCase();
             const lang = detectChatLanguageMode(text);
             const extracted = extractTrxAndSenderPhone(text);
