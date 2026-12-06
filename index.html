@@ -1468,7 +1468,7 @@
         .pwa-close-btn:active { background: #f3f4f6; }
 
         /* =========================================================
-           8. AUTH SCREEN, LAMP SWITCH & ANIMATIONS
+           8. QUICK DIAMOND AUTH SCREEN, LAMP SWITCH & ANIMATIONS
            ========================================================= */
         @keyframes floatElement {
             0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -1484,24 +1484,33 @@
         .auth-screen {
             position: fixed;
             inset: 0;
-            background: linear-gradient(135deg, #1b1436, #0d0a1a, #241338, #120d26);
-            background-size: 300% 300%;
-            animation: gradMove 14s ease infinite;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(255, 46, 245, 0.36), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.30), transparent 45%),
+                radial-gradient(circle at 82% 88%, rgba(255, 46, 245, 0.32), transparent 45%),
+                linear-gradient(155deg, #1b0642 0%, #091347 52%, #190740 100%);
             color: #fff;
             z-index: 200;
             overflow-y: auto;
             overflow-x: hidden;
             padding: 18px 16px 40px;
             display: none;
+            transition: background 0.5s ease;
         }
 
         .auth-screen.active { display: block; }
+
+        .auth-screen.signup-black-mode {
+            background:
+                radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.05), transparent 40%),
+                linear-gradient(180deg, #06070a 0%, #11131a 100%);
+        }
 
         .auth-screen::before {
             content: "";
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at 50% 20%, rgba(124, 58, 237, 0.16), transparent 55%);
+            background: radial-gradient(circle at 50% 20%, rgba(0, 229, 255, 0.14), transparent 58%);
             pointer-events: none;
             z-index: 0;
         }
@@ -1510,11 +1519,11 @@
             position: fixed;
             width: 60px;
             height: 60px;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(0, 229, 255, 0.08);
             border-radius: 50%;
             animation: floatElement 6s ease-in-out infinite;
             backdrop-filter: blur(2px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(114, 214, 255, 0.22);
             pointer-events: none;
             z-index: 0;
         }
@@ -1527,7 +1536,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            margin: 10px auto 18px;
+            margin: 6px auto 12px;
             padding-top: 2px;
             z-index: 3;
         }
@@ -1540,8 +1549,8 @@
             transition: opacity 0.65s ease;
             background:
                 radial-gradient(circle at 50% 22%, rgba(254, 240, 138, 0.36), rgba(245, 158, 11, 0.16) 38%, transparent 70%),
-                radial-gradient(circle at 20% 80%, rgba(192, 132, 252, 0.2), transparent 50%),
-                radial-gradient(circle at 80% 75%, rgba(244, 114, 182, 0.18), transparent 50%);
+                radial-gradient(circle at 20% 80%, rgba(0, 229, 255, 0.22), transparent 50%),
+                radial-gradient(circle at 80% 75%, rgba(255, 46, 245, 0.2), transparent 50%);
             z-index: 1;
         }
 
@@ -1669,8 +1678,7 @@
             opacity: 1;
             pointer-events: auto;
             transform: translateY(0) scale(1);
-            border-color: rgba(253, 224, 71, 0.38);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 32px rgba(250, 204, 21, 0.14);
+            box-shadow: 0 24px 60px rgba(4, 6, 28, 0.8), 0 0 28px rgba(0, 229, 255, 0.16);
             transition: opacity 0.25s ease, transform 0.35s ease, box-shadow 0.4s ease;
         }
 
@@ -1708,7 +1716,7 @@
         .auth-inner {
             position: relative;
             z-index: 2;
-            max-width: 440px;
+            max-width: 430px;
             margin: 0 auto;
         }
 
@@ -1716,17 +1724,17 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
         }
 
         .auth-back {
-            font-size: 18px;
+            font-size: 16px;
             color: #fff;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(14, 16, 56, 0.72);
+            border: 1.5px solid rgba(114, 214, 255, 0.45);
             width: 38px;
             height: 38px;
-            border-radius: 12px;
+            border-radius: 50%;
             cursor: pointer;
             display: grid;
             place-items: center;
@@ -1734,44 +1742,137 @@
 
         .auth-logo { display: flex; align-items: center; gap: 8px; }
 
-        .auth-card {
-            background: rgba(17, 14, 34, 0.58);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 22px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        /* Quick Diamond Emblem & Title */
+        .qd-emblem-wrap {
+            position: relative;
+            width: 126px;
+            height: 94px;
+            margin: 0 auto 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .auth-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 3px; color: #fff; }
-        .auth-card p { font-size: 12px; color: #e9d5ff; margin-bottom: 16px; }
+        .qd-orbit-ring {
+            position: absolute;
+            width: 124px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 46, 245, 0.85);
+            box-shadow: 0 0 14px rgba(255, 46, 245, 0.8), inset 0 0 8px rgba(0, 229, 255, 0.55);
+            transform: rotate(-8deg) translateY(5px);
+            pointer-events: none;
+        }
+
+        .qd-main-emblem {
+            width: 88px;
+            height: 88px;
+            z-index: 2;
+            filter: drop-shadow(0 6px 16px rgba(0, 229, 255, 0.65));
+        }
+
+        .qd-hero-title {
+            font-size: 1.9rem;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: -0.4px;
+            line-height: 1.1;
+            text-align: center;
+            margin-bottom: 6px;
+            text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+
+        .qd-hero-title .white-word { color: #ffffff; }
+
+        .qd-hero-title .cyan-word {
+            background: linear-gradient(180deg, #5efce8 0%, #00c6ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.45));
+        }
+
+        .qd-sub-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .qd-sub-divider::before,
+        .qd-sub-divider::after {
+            content: "";
+            height: 1px;
+            width: 38px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        }
+
+        .auth-card {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(255, 46, 245, 0.36), transparent 38%),
+                radial-gradient(circle at 88% 15%, rgba(0, 229, 255, 0.28), transparent 42%),
+                radial-gradient(circle at 85% 90%, rgba(255, 46, 245, 0.30), transparent 42%),
+                linear-gradient(165deg, #210754 0%, #091859 52%, #1d084d 100%);
+            border-radius: 28px;
+            padding: 20px 18px 22px;
+            border: 2px solid rgba(114, 214, 255, 0.48);
+            box-shadow: 0 24px 55px rgba(4, 6, 28, 0.78), inset 0 0 24px rgba(0, 229, 255, 0.14);
+        }
+
+        .auth-screen.signup-black-mode .auth-card {
+            background: linear-gradient(165deg, #0b0d12 0%, #141720 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.88);
+        }
+
+        .qd-gem-corner {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.9;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.55));
+            z-index: 0;
+        }
+
+        .qd-gem-tl { top: 14px; left: 12px; width: 34px; transform: rotate(-18deg); }
+        .qd-gem-tr { top: 12px; right: 14px; width: 36px; transform: rotate(22deg); }
+        .qd-gem-br { bottom: 10px; right: 12px; width: 42px; transform: rotate(-12deg); }
+        .qd-gem-bl { bottom: 14px; left: 26px; width: 20px; transform: rotate(15deg); }
+
+        .auth-card > *:not(.qd-gem-corner) {
+            position: relative;
+            z-index: 1;
+        }
 
         .google-btn {
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 16px;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 13px;
+            padding: 11px 16px;
+            border: 1.5px solid rgba(114, 214, 255, 0.55);
+            border-radius: 999px;
             background: rgba(255, 255, 255, 0.96);
             cursor: pointer;
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.2s ease;
-            margin-bottom: 16px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            margin-bottom: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
         }
 
         .google-btn:active { transform: scale(0.98); }
-        .google-btn img { width: 20px; }
-        .google-btn span { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+        .google-btn img { width: 19px; }
+        .google-btn span { font-size: 12.5px; font-weight: 700; color: var(--text-dark); }
 
         .divider {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin: 16px 0;
-            color: #e9d5ff;
+            margin: 12px 0;
+            color: #e2e8f0;
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
@@ -1782,40 +1883,163 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.28);
         }
 
-        .form-group { margin-bottom: 13px; }
-        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #f5d0fe; margin-bottom: 5px; }
+        .form-group { margin-bottom: 11px; }
 
-        .auth-card .form-input {
+        .qd-pill-input-wrap {
+            display: flex;
+            align-items: center;
+            height: 48px;
+            border-radius: 999px;
+            padding: 0 16px;
+            background-image:
+                linear-gradient(rgba(16, 18, 62, 0.88), rgba(16, 18, 62, 0.88)),
+                linear-gradient(90deg, #00e5ff, #8b5cf6, #ff2ef5);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            border: 1.8px solid transparent;
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.2);
+        }
+
+        .auth-screen.signup-black-mode .qd-pill-input-wrap {
+            background-image:
+                linear-gradient(#12151e, #12151e),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.14));
+            box-shadow: none;
+        }
+
+        .qd-pill-input-wrap i {
+            color: #ffffff;
+            font-size: 15px;
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .qd-pill-divider {
+            width: 1px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.42);
+            margin: 0 11px;
+            flex-shrink: 0;
+        }
+
+        .auth-card .form-input,
+        #register-view input.form-input,
+        #login-view input.form-input {
             width: 100%;
-            padding: 12px 16px;
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
-            border-radius: 12px;
+            height: 100%;
+            padding: 0;
+            border: none !important;
+            border-radius: 0 !important;
             font-size: 13px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            transition: 0.2s;
-            outline: none;
+            font-weight: 500;
+            background: transparent !important;
+            background-color: transparent !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #22d3ee !important;
+            box-shadow: none !important;
+            outline: none !important;
         }
 
-        .auth-card .form-input::placeholder { color: rgba(255, 255, 255, 0.58); }
+        .auth-card .form-input:focus,
+        .auth-card .form-input:active,
+        .auth-card .form-input:not(:placeholder-shown),
+        #register-view input.form-input:focus,
+        #register-view input.form-input:active,
+        #register-view input.form-input:not(:placeholder-shown) {
+            background: transparent !important;
+            background-color: transparent !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+            box-shadow: none !important;
+        }
 
-        .auth-card .form-input:focus {
-            border-color: #f0abfc;
+        .auth-card .form-input:-webkit-autofill,
+        .auth-card .form-input:-webkit-autofill:hover,
+        .auth-card .form-input:-webkit-autofill:focus,
+        .auth-card .form-input:-webkit-autofill:active,
+        #register-view input:-webkit-autofill,
+        #register-view input:-webkit-autofill:hover,
+        #register-view input:-webkit-autofill:focus,
+        #register-view input:-webkit-autofill:active {
+            -webkit-text-fill-color: #ffffff !important;
+            color: #ffffff !important;
+            background-color: #12151e !important;
+            -webkit-box-shadow: 0 0 0 1000px #12151e inset !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        .auth-card .form-input::placeholder { color: rgba(226, 232, 240, 0.8); }
+
+        .qd-remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 4px 2px 12px;
+            font-size: 12px;
+        }
+
+        .qd-remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #f8fafc;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .qd-remember-switch {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            border-radius: 999px;
             background: rgba(255, 255, 255, 0.18);
-            box-shadow: 0 0 0 3px rgba(240, 171, 252, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            transition: 0.25s;
+        }
+
+        .qd-remember-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            transition: transform 0.25s;
+        }
+
+        #qd-remember-check:checked + .qd-remember-switch {
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            border-color: #7dd3fc;
+        }
+
+        #qd-remember-check:checked + .qd-remember-switch::after {
+            transform: translateX(18px);
         }
 
         .auth-card .btn-primary {
-            background: linear-gradient(135deg, #8b5cf6, #ec4899);
-            box-shadow: 0 10px 24px rgba(236, 72, 153, 0.35);
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 45%, #d926ff 100%);
+            box-shadow: 0 8px 22px rgba(0, 210, 255, 0.3), 0 8px 22px rgba(217, 38, 255, 0.3);
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
         }
 
-        .auth-footer { text-align: center; margin-top: 16px; font-size: 12px; color: #e9d5ff; }
-        .auth-footer a { color: #f5d0fe; font-weight: 700; text-decoration: underline; }
+        .auth-footer { text-align: center; margin-top: 14px; font-size: 12px; color: #f1f5f9; }
+
+        .auth-footer a {
+            color: #ffd000;
+            font-weight: 800;
+            text-decoration: none;
+            border-bottom: 2.5px solid #ffd000;
+            padding-bottom: 2px;
+        }
 
         .form-input {
             width: 100%;
@@ -1824,6 +2048,8 @@
             border-radius: 12px;
             font-size: 13px;
             background: #f9fafb;
+            color: var(--text-dark);
+            caret-color: var(--primary);
             transition: 0.2s;
             outline: none;
         }
@@ -1836,7 +2062,7 @@
 
         .btn-primary {
             width: 100%;
-            padding: 14px;
+            padding: 13px;
             background: var(--primary);
             color: white;
             border: none;
@@ -2745,7 +2971,7 @@
     </div>
 
     <!-- =========================================================
-         AUTHENTICATION SCREEN WITH PULL-CORD LAMP
+         QUICK DIAMOND AUTHENTICATION SCREEN WITH PULL-CORD LAMP
          ========================================================= -->
     <div class="auth-screen" id="auth-sec">
         <div class="lamp-room-light" id="lamp-room-light"></div>
@@ -2767,12 +2993,13 @@
             <div class="auth-header">
                 <button class="auth-back" onclick="closeAuth()"><i class="fas fa-arrow-left"></i></button>
                 <div class="auth-logo">
-                    <div class="logo-icon" style="width:32px;height:32px;font-size:16px;">FT</div>
+                    <div class="logo-icon" style="width:32px;height:32px;font-size:15px;">QD</div>
                     <div class="logo-text"><h1 id="auth-site-brand-name" style="font-size:12px;color:#fff;">Qᴜɪᴄᴋ Dɪᴀᴍᴏɴᴅ</h1><span style="font-size:8px;">FREE FIRE</span></div>
                 </div>
                 <div style="width:38px;"></div>
             </div>
 
+            <!-- Pull-Cord Lamp Stage -->
             <div class="lamp-stage">
                 <div class="lamp-unit" id="auth-lamp-unit" role="button" tabindex="0" aria-label="Pull or Tap Lamp Cord Switch">
                     <div class="lamp-shade"></div>
@@ -2787,8 +3014,64 @@
                 </div>
             </div>
 
+            <!-- LOGIN VIEW (Quick Diamond Neon Style) -->
             <div id="login-view">
                 <div class="auth-card">
+                    <svg class="qd-gem-corner qd-gem-tl" viewBox="0 0 64 56" fill="none">
+                        <polygon points="16,4 48,4 60,20 32,52 4,20" fill="#38bdf8"/>
+                        <polygon points="16,4 32,20 4,20" fill="#a855f7"/>
+                        <polygon points="48,4 60,20 32,20" fill="#0284c7"/>
+                        <polygon points="4,20 32,20 32,52" fill="#6366f1"/>
+                        <polygon points="32,20 60,20 32,52" fill="#0ea5e9"/>
+                    </svg>
+                    <svg class="qd-gem-corner qd-gem-tr" viewBox="0 0 64 56" fill="none">
+                        <polygon points="16,4 48,4 60,20 32,52 4,20" fill="#38bdf8"/>
+                        <polygon points="16,4 32,20 4,20" fill="#7dd3fc"/>
+                        <polygon points="48,4 60,20 32,20" fill="#0284c7"/>
+                        <polygon points="4,20 32,20 32,52" fill="#0ea5e9"/>
+                        <polygon points="32,20 60,20 32,52" fill="#0369a1"/>
+                    </svg>
+                    <svg class="qd-gem-corner qd-gem-br" viewBox="0 0 64 56" fill="none">
+                        <polygon points="16,4 48,4 60,20 32,52 4,20" fill="#38bdf8"/>
+                        <polygon points="16,4 32,20 4,20" fill="#bae6fd"/>
+                        <polygon points="4,20 32,20 32,52" fill="#0284c7"/>
+                        <polygon points="32,20 60,20 32,52" fill="#0369a1"/>
+                    </svg>
+                    <svg class="qd-gem-corner qd-gem-bl" viewBox="0 0 64 56" fill="none">
+                        <polygon points="16,4 48,4 60,20 32,52 4,20" fill="#c084fc"/>
+                        <polygon points="4,20 32,20 32,52" fill="#7e22ce"/>
+                    </svg>
+
+                    <div class="qd-emblem-wrap lamp-step-item item-from-top step-1">
+                        <div class="qd-orbit-ring"></div>
+                        <svg class="qd-main-emblem" viewBox="0 0 120 116" fill="none">
+                            <path d="M34 33L28 14L46 24L60 10L74 24L92 14L86 33H34Z" fill="url(#qdCrownGrad)" stroke="#fef08a" stroke-width="1.5"/>
+                            <rect x="33" y="32" width="54" height="6" rx="3" fill="#f59e0b"/>
+                            <circle cx="28" cy="12" r="3" fill="#fde047"/>
+                            <circle cx="60" cy="8" r="3.5" fill="#fde047"/>
+                            <circle cx="92" cy="12" r="3" fill="#fde047"/>
+                            <polygon points="34,42 86,42 104,62 60,108 16,62" fill="#00d2ff"/>
+                            <polygon points="34,42 60,62 16,62" fill="#7dd3fc"/>
+                            <polygon points="34,42 60,42 60,62" fill="#bae6fd"/>
+                            <polygon points="60,42 86,42 60,62" fill="#38bdf8"/>
+                            <polygon points="86,42 104,62 60,62" fill="#0284c7"/>
+                            <polygon points="16,62 60,62 60,108" fill="#0ea5e9"/>
+                            <polygon points="60,62 104,62 60,108" fill="#0369a1"/>
+                            <defs>
+                                <linearGradient id="qdCrownGrad" x1="28" y1="10" x2="92" y2="35" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#fde047"/>
+                                    <stop offset="0.5" stop-color="#facc15"/>
+                                    <stop offset="1" stop-color="#ea580c"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <h2 class="qd-hero-title lamp-step-item item-from-top step-1">
+                        <span class="white-word">Quick</span> <span class="cyan-word">Diamond</span>
+                    </h2>
+                    <div class="qd-sub-divider lamp-step-item item-from-top step-1">Sign in to your account</div>
+
                     <button class="google-btn lamp-step-item item-from-right step-1" onclick="handleGoogleLogin()">
                         <div style="display:flex;align-items:center;gap:10px;">
                             <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google">
@@ -2797,31 +3080,49 @@
                         <i class="fas fa-arrow-right" style="color:var(--primary);"></i>
                     </button>
 
-                    <div class="divider lamp-step-item item-from-top step-2">OR CONTINUE WITH EMAIL</div>
+                    <div class="divider lamp-step-item item-from-top step-2">OR SIGN IN WITH EMAIL</div>
 
                     <div class="form-group lamp-step-item item-from-left step-3">
-                        <label>Email address</label>
-                        <input type="email" id="login-email" class="form-input" placeholder="Enter your email">
+                        <div class="qd-pill-input-wrap">
+                            <i class="fas fa-user"></i>
+                            <span class="qd-pill-divider"></span>
+                            <input type="email" id="login-email" class="form-input" placeholder="Email / Username">
+                        </div>
                     </div>
+
                     <div class="form-group lamp-step-item item-from-right step-4">
-                        <label>Password</label>
-                        <input type="password" id="login-pass" class="form-input" placeholder="Enter your password">
+                        <div class="qd-pill-input-wrap">
+                            <i class="fas fa-lock"></i>
+                            <span class="qd-pill-divider"></span>
+                            <input type="password" id="login-pass" class="form-input" placeholder="Password">
+                        </div>
                     </div>
 
-                    <div class="lamp-step-item item-from-right step-5" style="text-align: right; margin-bottom: 12px;">
-                        <a href="#" onclick="handleForgotPassword(event)" style="font-size: 13px; color: #f5d0fe; text-decoration: none; font-weight: 600;">Forgot password?</a>
+                    <div class="qd-remember-row lamp-step-item item-from-right step-5">
+                        <label class="qd-remember-label" for="qd-remember-check">
+                            <input type="checkbox" id="qd-remember-check" checked style="display:none;">
+                            <span class="qd-remember-switch"></span>
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" onclick="handleForgotPassword(event)" style="font-size: 12px; color: #22d3ee; text-decoration: none; font-weight: 600;">Forgot password?</a>
                     </div>
 
-                    <button class="btn-primary lamp-step-item item-from-bottom step-6" onclick="handleLogin()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+                    <button class="btn-primary lamp-step-item item-from-bottom step-6" onclick="handleLogin()"><i class="fas fa-sign-in-alt"></i> SIGN IN</button>
 
                     <div class="auth-footer lamp-step-item item-from-bottom step-7">
-                        New user to FAST TOP UP? <a href="#" onclick="toggleAuth('register'); return false;">Create an account</a>
+                        Don't have an account? <a href="#" onclick="toggleAuth('register'); return false;">Create Account</a>
                     </div>
                 </div>
             </div>
 
+            <!-- REGISTER VIEW (Black Create Account Style) -->
             <div id="register-view" style="display:none;">
                 <div class="auth-card">
+                    <h2 class="qd-hero-title lamp-step-item item-from-top step-1">
+                        <span class="white-word">Create</span> <span class="cyan-word">Account</span>
+                    </h2>
+                    <div class="qd-sub-divider lamp-step-item item-from-top step-1">Join Quick Diamond now</div>
+
                     <button class="google-btn lamp-step-item item-from-right step-1" onclick="handleGoogleLogin()">
                         <div style="display:flex;align-items:center;gap:10px;">
                             <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google">
@@ -2833,30 +3134,45 @@
                     <div class="divider lamp-step-item item-from-top step-2">OR REGISTER WITH DETAILS</div>
 
                     <div class="form-group lamp-step-item item-from-left step-3">
-                        <label>Full name</label>
-                        <input type="text" id="reg-name" class="form-input" placeholder="Enter your full name">
+                        <div class="qd-pill-input-wrap">
+                            <i class="fas fa-user"></i>
+                            <span class="qd-pill-divider"></span>
+                            <input type="text" id="reg-name" class="form-input" placeholder="Full name" autocomplete="name" autocapitalize="words">
+                        </div>
                     </div>
                     <div class="form-group lamp-step-item item-from-right step-4">
-                        <label>Phone number</label>
-                        <input type="number" id="reg-phone" class="form-input" placeholder="Enter phone number">
+                        <div class="qd-pill-input-wrap">
+                            <i class="fas fa-phone"></i>
+                            <span class="qd-pill-divider"></span>
+                            <input type="number" id="reg-phone" class="form-input" placeholder="Phone number">
+                        </div>
                     </div>
                     <div class="form-group lamp-step-item item-from-left step-5">
-                        <label>Email address</label>
-                        <input type="email" id="reg-email" class="form-input" placeholder="Enter your email">
+                        <div class="qd-pill-input-wrap">
+                            <i class="fas fa-envelope"></i>
+                            <span class="qd-pill-divider"></span>
+                            <input type="email" id="reg-email" class="form-input" placeholder="Email address">
+                        </div>
                     </div>
                     <div class="form-group lamp-step-item item-from-right step-6">
-                        <label>Password</label>
-                        <input type="password" id="reg-pass" class="form-input" placeholder="Create password">
+                        <div class="qd-pill-input-wrap">
+                            <i class="fas fa-lock"></i>
+                            <span class="qd-pill-divider"></span>
+                            <input type="password" id="reg-pass" class="form-input" placeholder="Create password">
+                        </div>
                     </div>
                     <div class="form-group lamp-step-item item-from-left step-6">
-                        <label>Referral Code (Optional)</label>
-                        <input type="text" id="reg-ref-code" class="form-input" placeholder="Enter referral code if you have">
+                        <div class="qd-pill-input-wrap">
+                            <i class="fas fa-gift"></i>
+                            <span class="qd-pill-divider"></span>
+                            <input type="text" id="reg-ref-code" class="form-input" placeholder="Referral Code (Optional)">
+                        </div>
                     </div>
 
-                    <button class="btn-primary lamp-step-item item-from-bottom step-7" onclick="handleRegister()"><i class="fas fa-user-plus"></i> Create Account</button>
+                    <button class="btn-primary lamp-step-item item-from-bottom step-7" onclick="handleRegister()"><i class="fas fa-user-plus"></i> CREATE ACCOUNT</button>
 
                     <div class="auth-footer lamp-step-item item-from-bottom step-7">
-                        Already have an account? <a href="#" onclick="toggleAuth('login'); return false;">Sign in</a>
+                        Already have an account? <a href="#" onclick="toggleAuth('login'); return false;">Login</a>
                     </div>
                 </div>
             </div>
@@ -3639,7 +3955,6 @@
             }
         }
 
-        // ইউজারের লাইভ অ্যাডমিন হ্যান্ডওভার, মেসেজ পুশ এবং অ্যাডমিন রিপ্লাই রিসিভার
         const shownLiveAdminMsgIds = new Set();
         const liveChatListenStartTime = Date.now() - 5000;
         let activeUserSupportRoomKey = '';
@@ -3769,15 +4084,6 @@
             }
         }
 
-        async function isLiveAdminHandoverActiveNow() {
-            const roomKey = getOrCreateSupportRoomKeyForUser();
-            if (!roomKey || typeof rtdb === 'undefined') return false;
-            if (isLiveAdminHandoverActive) return true;
-            const snap = await rtdb.ref(`supportChats/${roomKey}/meta/mode`).once('value');
-            isLiveAdminHandoverActive = (snap.val() === 'live');
-            return isLiveAdminHandoverActive;
-        }
-
         setTimeout(startListeningLiveSupportInUserChat, 800);
         if (typeof auth !== 'undefined' && auth && typeof auth.onAuthStateChanged === 'function') {
             auth.onAuthStateChanged(() => {
@@ -3882,7 +4188,6 @@
                 return;
             }
 
-            // অর্ডার বা পেমেন্ট রিজেক্ট হলো কেন?
             if (isRejectStep) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
@@ -3895,7 +4200,6 @@
                 return;
             }
 
-            // পাসওয়ার্ড ভুলে গেছি, কিভাবে ফরগেট মারবো?
             if (isForgetStep) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
@@ -3908,7 +4212,6 @@
                 return;
             }
 
-            // অ্যাকাউন্ট কিভাবে খুলবো?
             if (isAccountStep) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
@@ -3921,7 +4224,6 @@
                 return;
             }
 
-            // কিভাবে টপআপ করবো?
             if (isTopupStep) {
                 awaitingTrxVerificationInfo = false;
                 pendingTrxCandidate = '';
@@ -3934,7 +4236,6 @@
                 return;
             }
 
-            // টাকা অ্যাড / TrxID যাচাই লজিক
             const isPaymentOrTrxTopic =
                 awaitingTrxVerificationInfo ||
                 Boolean(extracted.trxId) ||
@@ -3976,7 +4277,6 @@
                 return;
             }
 
-            // লজিকের বাইরের যেকোনো কথা বা অ্যাডমিনের সাথে কথা বলতে চাইলে হ্যান্ডওভার মেসেজ
             awaitingTrxVerificationInfo = false;
             pendingTrxCandidate = '';
             try {
@@ -4161,6 +4461,7 @@
             const registerView = document.getElementById('register-view');
 
             authSec.classList.add('active');
+            authSec.classList.remove('signup-black-mode');
             applyAuthLampState(false);
             document.getElementById('main-content').style.display = 'none';
             document.querySelector('.app-footer').style.display = 'none';
@@ -4178,6 +4479,8 @@
         }
 
         function closeAuth() {
+            const authSec = document.getElementById('auth-sec');
+            authSec.classList.remove('signup-black-mode');
             applyAuthLampState(false);
             document.getElementById('auth-sec').classList.remove('active');
             document.getElementById('main-content').style.display = 'block';
@@ -4187,6 +4490,7 @@
         }
 
         function toggleAuth(view) {
+            const authSec = document.getElementById('auth-sec');
             const loginView = document.getElementById('login-view');
             const registerView = document.getElementById('register-view');
             if (!loginView || !registerView) return;
@@ -4194,6 +4498,7 @@
             if (view === 'register') {
                 loginView.style.display = 'none';
                 registerView.style.display = 'block';
+                if (authSec) authSec.classList.add('signup-black-mode');
                 if (storedRefCode) {
                     const refInputEl = document.getElementById('reg-ref-code');
                     if (refInputEl) refInputEl.value = storedRefCode;
@@ -4201,6 +4506,7 @@
             } else {
                 registerView.style.display = 'none';
                 loginView.style.display = 'block';
+                if (authSec) authSec.classList.remove('signup-black-mode');
             }
         }
 
@@ -5222,6 +5528,7 @@
             document.getElementById('home-sec').style.display = 'block';
             syncPwaBannerVisibility();
         });
+
         /* ---------------------------------------------------------
            K. BOT VS ADMIN SENDER LOGO / BADGE IN LIVE CHAT
            --------------------------------------------------------- */
@@ -5277,48 +5584,422 @@
                 attachSenderLogoToLastBotMessage('bot', 'AI Bot');
             });
 
-            const messagesArea = document.getElementById('dlc-messages-area');
-            if (messagesArea) {
-                const observer = new MutationObserver((mutations) => {
-                    mutations.forEach((m) => {
-                        m.addedNodes.forEach((node) => {
-                            if (node.nodeType === 1 && node.classList && node.classList.contains('dlc-msg-row') && node.classList.contains('bot')) {
-                                const mode = window.__NEXT_INCOMING_CHAT_ROLE__ || 'bot';
-                                const label = window.__NEXT_INCOMING_CHAT_LABEL__ || (mode === 'admin' ? 'Admin' : 'AI Bot');
-                                const bubble = node.querySelector('.dlc-bubble');
-                                if (bubble && !bubble.querySelector('.dlc-sender-meta')) {
-                                    const isAdmin = mode === 'admin';
-                                    const badge = document.createElement('div');
-                                    badge.className = 'dlc-sender-meta ' + (isAdmin ? 'admin-badge' : 'bot-badge');
-                                    badge.innerHTML = isAdmin
-                                        ? `<i class="fas fa-user-shield"></i><span>${label}</span>`
-                                        : `<i class="fas fa-robot"></i><span>${label}</span>`;
-                                    bubble.insertBefore(badge, bubble.firstChild);
-                                }
-                                window.__NEXT_INCOMING_CHAT_ROLE__ = 'bot';
-                                window.__NEXT_INCOMING_CHAT_LABEL__ = 'AI Bot';
-                            }
-                        });
-                    });
-                });
-                observer.observe(messagesArea, { childList: true });
+            if (typeof window.appendDirectChatBubble === 'function') {
+                const originalAppendBubble = window.appendDirectChatBubble;
+                window.appendDirectChatBubble = function (text, sender, imageDataUrl = '') {
+                    originalAppendBubble(text, sender, imageDataUrl);
+                    if (sender === 'bot') {
+                        attachSenderLogoToLastBotMessage('bot', 'AI Bot');
+                    }
+                };
             }
 
-            window.renderAdminChatReply = function (text, adminLabel = 'Admin', imageUrl = '') {
-                if (typeof appendDirectChatBubble !== 'function') return;
-                window.__NEXT_INCOMING_CHAT_ROLE__ = 'admin';
-                window.__NEXT_INCOMING_CHAT_LABEL__ = adminLabel || 'Admin';
-                appendDirectChatBubble(text, 'bot', imageUrl);
-            };
-
-            window.renderBotChatReply = function (text, botLabel = 'AI Bot', imageUrl = '') {
-                if (typeof appendDirectChatBubble !== 'function') return;
-                window.__NEXT_INCOMING_CHAT_ROLE__ = 'bot';
-                window.__NEXT_INCOMING_CHAT_LABEL__ = botLabel || 'AI Bot';
-                appendDirectChatBubble(text, 'bot', imageUrl);
+            window.renderAdminChatReply = function (text, adminLabel = 'Admin') {
+                if (typeof window.appendDirectChatBubble === 'function') {
+                    window.appendDirectChatBubble(text, 'bot');
+                    attachSenderLogoToLastBotMessage('admin', adminLabel || 'Admin');
+                }
             };
         })();
     </script>
 
+    <!-- =========================================================
+         REAL-TIME SUPPORT HANDOVER & ADMIN CONSOLE INTEGRATION
+         ========================================================= -->
+    <script>
+        (function () {
+            if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
+            const rtdb = firebase.database();
+            const fsDb = firebase.firestore();
+
+            function getSupportRoomId() {
+                if (firebase.auth().currentUser) {
+                    return 'user_' + firebase.auth().currentUser.uid;
+                }
+                let guestId = sessionStorage.getItem('qd_support_guest_id');
+                if (!guestId) {
+                    guestId = 'guest_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+                    sessionStorage.setItem('qd_support_guest_id', guestId);
+                }
+                return guestId;
+            }
+
+            function appendChatMessageToUI(text, sender, timestamp, senderName) {
+                const container = document.getElementById('dlc-messages-area');
+                if (!container) return;
+
+                const row = document.createElement('div');
+                row.className = `dlc-msg-row ${sender === 'user' ? 'user' : 'bot'}`;
+
+                const bubble = document.createElement('div');
+                bubble.className = 'dlc-bubble';
+
+                if (sender === 'admin') {
+                    const badge = document.createElement('div');
+                    badge.className = 'dlc-sender-meta admin-badge';
+                    badge.innerHTML = `<i class="fas fa-user-shield"></i><span>${escapeLeaderboardText(senderName || 'Admin')}</span>`;
+                    bubble.appendChild(badge);
+                } else if (sender === 'bot') {
+                    const badge = document.createElement('div');
+                    badge.className = 'dlc-sender-meta bot-badge';
+                    badge.innerHTML = `<i class="fas fa-robot"></i><span>AI Bot</span>`;
+                    bubble.appendChild(badge);
+                }
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = text;
+                bubble.appendChild(textSpan);
+
+                const timeEl = document.createElement('div');
+                timeEl.className = 'dlc-time';
+                const d = timestamp ? new Date(timestamp) : new Date();
+                timeEl.textContent = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+                row.appendChild(bubble);
+                row.appendChild(timeEl);
+                container.appendChild(row);
+                container.scrollTop = container.scrollHeight;
+            }
+
+            let isLiveWithAdmin = false;
+            let activeRoomId = null;
+            let renderedMsgKeys = new Set();
+
+            function initRealtimeSupportListener() {
+                const roomId = getSupportRoomId();
+                if (activeRoomId === roomId) return;
+                activeRoomId = roomId;
+                renderedMsgKeys.clear();
+
+                const metaRef = rtdb.ref(`supportChats/${roomId}/meta`);
+                metaRef.on('value', (snap) => {
+                    const meta = snap.val();
+                    isLiveWithAdmin = Boolean(meta && meta.isLiveWithAdmin === true);
+                    const statusSpan = document.querySelector('.dlc-header-info span');
+                    if (statusSpan) {
+                        statusSpan.textContent = isLiveWithAdmin ? 'Live Admin Connected' : 'Online • অটো ও লাইভ সহায়তা';
+                    }
+                });
+
+                const msgsRef = rtdb.ref(`supportChats/${roomId}/messages`);
+                msgsRef.on('child_added', (snap) => {
+                    if (renderedMsgKeys.has(snap.key)) return;
+                    renderedMsgKeys.add(snap.key);
+                    const msg = snap.val();
+                    if (!msg) return;
+                    if (msg.sender === 'admin') {
+                        appendChatMessageToUI(msg.text, 'admin', msg.timestamp, msg.senderName || 'Admin');
+                    }
+                });
+            }
+
+            async function pushMessageToSupportRoom(text, sender, senderName) {
+                const roomId = getSupportRoomId();
+                initRealtimeSupportListener();
+                const user = firebase.auth().currentUser;
+                const now = Date.now();
+                const msgRef = rtdb.ref(`supportChats/${roomId}/messages`).push();
+                renderedMsgKeys.add(msgRef.key);
+
+                await msgRef.set({
+                    text: text,
+                    sender: sender,
+                    senderName: senderName || (user ? (user.displayName || user.email) : 'Guest'),
+                    timestamp: now
+                });
+
+                const updates = {
+                    roomId: roomId,
+                    userId: user ? user.uid : null,
+                    userEmail: user ? user.email : 'Guest User',
+                    userName: user ? (user.displayName || user.email.split('@')[0]) : 'Guest User',
+                    lastMessage: text,
+                    lastSender: sender,
+                    updatedAt: now
+                };
+                if (sender === 'user' && isLiveWithAdmin) {
+                    updates.unreadByAdmin = true;
+                }
+                await rtdb.ref(`supportChats/${roomId}/meta`).update(updates);
+            }
+
+            async function handoverToLiveAdmin(initialUserText) {
+                const roomId = getSupportRoomId();
+                initRealtimeSupportListener();
+                isLiveWithAdmin = true;
+                const now = Date.now();
+                const user = firebase.auth().currentUser;
+
+                await rtdb.ref(`supportChats/${roomId}/meta`).update({
+                    roomId: roomId,
+                    userId: user ? user.uid : null,
+                    userEmail: user ? user.email : 'Guest User',
+                    userName: user ? (user.displayName || user.email.split('@')[0]) : 'Guest User',
+                    isLiveWithAdmin: true,
+                    handoverAt: now,
+                    lastMessage: initialUserText,
+                    lastSender: 'user',
+                    unreadByAdmin: true,
+                    updatedAt: now
+                });
+
+                const sysMsg = "স্যার একটু অপেক্ষা করুন আপনার মেসেজটি ট্রান্সফার করা হচ্ছে অতি শীঘ্রই ম্যানেজার আপনার সাথে যোগাযোগ করবে।";
+                appendChatMessageToUI(sysMsg, 'bot', now + 50, 'AI Bot');
+                await rtdb.ref(`supportChats/${roomId}/messages`).push().set({
+                    text: sysMsg,
+                    sender: 'bot',
+                    senderName: 'AI Bot',
+                    timestamp: now + 50
+                });
+            }
+
+            const origProcessBot = window.processSmartBotResponse;
+            window.processSmartBotResponse = async function (rawText) {
+                const text = String(rawText || '').trim();
+                if (!text) return;
+                initRealtimeSupportListener();
+
+                if (isLiveWithAdmin) {
+                    await pushMessageToSupportRoom(text, 'user');
+                    return;
+                }
+
+                const lower = text.toLowerCase();
+                const explicitAdminRequest =
+                    lower.includes('admin') ||
+                    lower.includes('manager') ||
+                    lower.includes('human') ||
+                    lower.includes('live agent') ||
+                    lower.includes('অ্যাডমিন') ||
+                    lower.includes('এডমিন') ||
+                    lower.includes('ম্যানেজার') ||
+                    lower.includes('মানুষ');
+
+                if (explicitAdminRequest) {
+                    await pushMessageToSupportRoom(text, 'user');
+                    await handoverToLiveAdmin(text);
+                    return;
+                }
+
+                const beforeCount = document.querySelectorAll('#dlc-messages-area .dlc-msg-row.bot').length;
+                if (typeof origProcessBot === 'function') {
+                    await origProcessBot(text);
+                }
+
+                setTimeout(async () => {
+                    const botRows = document.querySelectorAll('#dlc-messages-area .dlc-msg-row.bot');
+                    if (botRows.length > beforeCount) {
+                        const lastBotText = botRows[botRows.length - 1].querySelector('.dlc-bubble')?.textContent || '';
+                        if (lastBotText.includes('ম্যানেজার আপনার সাথে যোগাযোগ করবে')) {
+                            isLiveWithAdmin = true;
+                            await pushMessageToSupportRoom(text, 'user');
+                            await rtdb.ref(`supportChats/${getSupportRoomId()}/meta`).update({
+                                isLiveWithAdmin: true,
+                                unreadByAdmin: true,
+                                updatedAt: Date.now()
+                            });
+                        }
+                    }
+                }, 400);
+            };
+
+            function injectAdminSupportConsole() {
+                const isAdminPage =
+                    window.location.pathname.toLowerCase().includes('admin') ||
+                    document.body.innerText.toLowerCase().includes('admin panel') ||
+                    document.body.innerText.toLowerCase().includes('manage orders');
+
+                if (!isAdminPage) return;
+
+                const navContainer = document.querySelector('nav, .sidebar, .admin-nav, header') || document.body;
+                const tabBtn = document.createElement('button');
+                tabBtn.type = 'button';
+                tabBtn.id = 'admin-live-support-tab-btn';
+                tabBtn.innerHTML = '<i class="fas fa-headset"></i> Live Support Chat';
+                tabBtn.style.cssText = 'background:#6d28d9;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;margin:6px;display:inline-flex;align-items:center;gap:6px;';
+
+                const panel = document.createElement('div');
+                panel.id = 'admin-live-support-panel';
+                panel.style.cssText = 'display:none;position:fixed;inset:16px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:16px;z-index:9999;flex-direction:column;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,0.65);';
+                panel.innerHTML = `
+                    <div style="background:#1e293b;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;">
+                        <strong style="font-size:14px;"><i class="fas fa-headset" style="color:#a78bfa;margin-right:6px;"></i>Live Customer Support Console</strong>
+                        <button type="button" id="close-admin-support-panel" style="background:#ef4444;color:#fff;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px;">Close</button>
+                    </div>
+                    <div style="display:flex;flex:1;min-height:0;flex-wrap:wrap;">
+                        <div id="admin-support-rooms-list" style="width:260px;max-width:100%;background:#1e1b4b;border-right:1px solid #334155;overflow-y:auto;padding:10px;"></div>
+                        <div style="flex:1;display:flex;flex-direction:column;min-width:260px;background:#09080d;">
+                            <div id="admin-support-active-header" style="padding:10px 14px;background:#12101a;border-bottom:1px solid #231f33;font-size:12px;font-weight:700;">Select a user chat room</div>
+                            <div id="admin-support-messages-view" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;"></div>
+                            <form id="admin-support-reply-form" style="display:flex;gap:8px;padding:10px 12px;background:#12101a;border-top:1px solid #231f33;">
+                                <input type="text" id="admin-support-reply-input" placeholder="Type reply to customer..." style="flex:1;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:12px;outline:none;">
+                                <button type="submit" style="background:#16a34a;color:#fff;border:none;padding:0 16px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(panel);
+                if (navContainer !== document.body) {
+                    navContainer.appendChild(tabBtn);
+                } else {
+                    tabBtn.style.position = 'fixed';
+                    tabBtn.style.bottom = '20px';
+                    tabBtn.style.left = '20px';
+                    tabBtn.style.zIndex = '9998';
+                    document.body.appendChild(tabBtn);
+                }
+
+                let selectedAdminRoomId = null;
+                let adminRoomMsgRef = null;
+
+                tabBtn.addEventListener('click', () => {
+                    panel.style.display = 'flex';
+                    loadAdminSupportRooms();
+                });
+
+                document.getElementById('close-admin-support-panel').addEventListener('click', () => {
+                    panel.style.display = 'none';
+                });
+
+                function loadAdminSupportRooms() {
+                    const roomsEl = document.getElementById('admin-support-rooms-list');
+                    rtdb.ref('supportChats').orderByChild('meta/updatedAt').limitToLast(30).on('value', (snap) => {
+                        roomsEl.innerHTML = '';
+                        const rooms = [];
+                        snap.forEach((child) => {
+                            const val = child.val();
+                            if (val && val.meta) {
+                                rooms.push({ roomId: child.key, ...val.meta });
+                            }
+                        });
+                        rooms.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+                        if (!rooms.length) {
+                            roomsEl.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:10px;">No active support chats</div>';
+                            return;
+                        }
+
+                        rooms.forEach((r) => {
+                            const item = document.createElement('div');
+                            const isSelected = selectedAdminRoomId === r.roomId;
+                            item.style.cssText = `padding:9px 10px;border-radius:8px;margin-bottom:6px;cursor:pointer;background:${isSelected ? '#4c1d95' : 'rgba(255,255,255,0.06)'};border:1px solid ${r.unreadByAdmin ? '#22c55e' : 'transparent'};`;
+                            item.innerHTML = `
+                                <div style="font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;">
+                                    <span>${escapeLeaderboardText(r.userName || r.roomId)}</span>
+                                    ${r.unreadByAdmin ? '<span style="background:#22c55e;color:#000;font-size:9px;padding:1px 6px;border-radius:99px;font-weight:800;">NEW</span>' : ''}
+                                </div>
+                                <div style="font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escapeLeaderboardText(r.lastMessage || '')}</div>
+                            `;
+                            item.onclick = () => selectAdminSupportRoom(r);
+                            roomsEl.appendChild(item);
+                        });
+                    });
+                }
+
+                function selectAdminSupportRoom(roomMeta) {
+                    selectedAdminRoomId = roomMeta.roomId;
+                    document.getElementById('admin-support-active-header').textContent =
+                        `Chatting with: ${roomMeta.userName || roomMeta.roomId} (${roomMeta.userEmail || 'Guest'})`;
+                    rtdb.ref(`supportChats/${selectedAdminRoomId}/meta/unreadByAdmin`).set(false);
+
+                    const msgView = document.getElementById('admin-support-messages-view');
+                    msgView.innerHTML = '';
+                    if (adminRoomMsgRef) adminRoomMsgRef.off();
+
+                    adminRoomMsgRef = rtdb.ref(`supportChats/${selectedAdminRoomId}/messages`);
+                    adminRoomMsgRef.on('child_added', (snap) => {
+                        const m = snap.val();
+                        if (!m) return;
+                        const div = document.createElement('div');
+                        const isAdminMsg = m.sender === 'admin';
+                        div.style.cssText = `max-width:80%;padding:8px 12px;border-radius:10px;font-size:12px;align-self:${isAdminMsg ? 'flex-end' : 'flex-start'};background:${isAdminMsg ? '#16a34a' : '#1e293b'};color:#fff;`;
+                        div.innerHTML = `<div style="font-size:9px;opacity:0.75;margin-bottom:2px;">${escapeLeaderboardText(m.senderName || m.sender)}</div><div>${escapeLeaderboardText(m.text)}</div>`;
+                        msgView.appendChild(div);
+                        msgView.scrollTop = msgView.scrollHeight;
+                    });
+                }
+
+                document.getElementById('admin-support-reply-form').addEventListener('submit', async (ev) => {
+                    ev.preventDefault();
+                    if (!selectedAdminRoomId) return;
+                    const inp = document.getElementById('admin-support-reply-input');
+                    const replyText = inp.value.trim();
+                    if (!replyText) return;
+                    inp.value = '';
+                    const now = Date.now();
+                    const adminUser = firebase.auth().currentUser;
+                    await rtdb.ref(`supportChats/${selectedAdminRoomId}/messages`).push().set({
+                        text: replyText,
+                        sender: 'admin',
+                        senderName: adminUser ? (adminUser.displayName || 'Admin') : 'Admin',
+                        timestamp: now
+                    });
+                    await rtdb.ref(`supportChats/${selectedAdminRoomId}/meta`).update({
+                        isLiveWithAdmin: true,
+                        lastMessage: replyText,
+                        lastSender: 'admin',
+                        unreadByAdmin: false,
+                        updatedAt: now
+                    });
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    initRealtimeSupportListener();
+                    injectAdminSupportConsole();
+                });
+            } else {
+                initRealtimeSupportListener();
+                injectAdminSupportConsole();
+            }
+        })();
+    </script>
+
+    <!-- =========================================================
+         QUICK DIAMOND AUTH ENHANCEMENTS (REFERRAL & REDIRECT)
+         ========================================================= -->
+    <script>
+        (function () {
+            if (!window.firebase || !firebase.apps || !firebase.apps.length) return;
+            const authInstance = firebase.auth();
+            const fsInstance = firebase.firestore();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const refParam = (urlParams.get('ref') || '').trim().toUpperCase();
+            if (refParam) {
+                storedRefCode = refParam;
+                sessionStorage.setItem('qd_pending_ref', refParam);
+                const refInput = document.getElementById('reg-ref-code');
+                if (refInput && !refInput.value) refInput.value = refParam;
+            } else if (!storedRefCode) {
+                storedRefCode = (sessionStorage.getItem('qd_pending_ref') || '').trim().toUpperCase();
+            }
+
+            authInstance.onAuthStateChanged(async (user) => {
+                if (!user) return;
+                const refInput = document.getElementById('ref-link-input');
+                if (refInput) {
+                    const code = user.uid.substring(0, 6).toUpperCase();
+                    refInput.value = `${window.location.origin}${window.location.pathname}?ref=${code}`;
+                }
+
+                try {
+                    const userDocRef = fsInstance.collection('users').doc(user.uid);
+                    const snap = await userDocRef.get();
+                    if (snap.exists) {
+                        const data = snap.data() || {};
+                        if (!data.referredBy && storedRefCode && storedRefCode !== user.uid.substring(0, 6).toUpperCase()) {
+                            await userDocRef.update({
+                                referredBy: storedRefCode,
+                                referralRewarded: false
+                            });
+                        }
+                    }
+                } catch (e) {}
+            });
+        })();
+    </script>
 </body>
 </html>
