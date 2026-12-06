@@ -400,41 +400,132 @@
 
         .feature-popup-body { padding: 16px; }
 
-        /* Spin Wheel */
+        /* Spin Wheel - Casino Royal Gold Theme */
+        #daily-spin-popup .feature-popup-card {
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 75%, #090d16 100%);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 25px rgba(245, 158, 11, 0.35);
+            color: #ffffff;
+        }
+
+        #daily-spin-popup .feature-popup-header {
+            background: linear-gradient(90deg, #312e81, #4c1d95, #312e81);
+            border-bottom: 1px solid rgba(250, 204, 21, 0.35);
+        }
+
+        .spin-hero-banner {
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .spin-crown-icon {
+            font-size: 26px;
+            color: #facc15;
+            filter: drop-shadow(0 2px 6px rgba(250, 204, 21, 0.7));
+            margin-bottom: -2px;
+            display: block;
+        }
+
+        .spin-hero-title {
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(180deg, #ffffff 20%, #fde047 65%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            line-height: 1.1;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+        }
+
+        .spin-hero-subtitle {
+            font-size: 11px;
+            font-weight: 700;
+            color: #fef08a;
+            margin-top: 3px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+        }
+
         .spin-wheel-stage {
             position: relative;
-            width: 270px;
-            height: 270px;
-            margin: 12px auto 18px;
+            width: 280px;
+            height: 280px;
+            margin: 12px auto 16px;
             display: flex;
             align-items: center;
             justify-content: center;
+            border-radius: 50%;
+            padding: 12px;
+            background: linear-gradient(145deg, #fde047, #d97706, #b45309, #facc15);
+            box-shadow: 0 0 0 3px #78350f, 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 25px rgba(250, 204, 21, 0.45);
+        }
+
+        .spin-rim-bulbs {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .spin-bulb {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #fffbeb;
+            box-shadow: 0 0 6px 2px #fde047;
+            top: 50%;
+            left: 50%;
+            margin: -3.5px 0 0 -3.5px;
+            animation: bulbBlink 1.2s infinite alternate;
+        }
+
+        .spin-bulb:nth-child(even) {
+            animation-delay: 0.6s;
+            background: #fef08a;
+        }
+
+        @keyframes bulbBlink {
+            0% { opacity: 0.45; transform: var(--bulb-pos) scale(0.85); }
+            100% { opacity: 1; transform: var(--bulb-pos) scale(1.15); }
         }
 
         .spin-wheel-pointer {
             position: absolute;
-            top: -12px;
+            top: -10px;
             left: 50%;
             transform: translateX(-50%);
             width: 0;
             height: 0;
-            border-left: 12px solid transparent;
-            border-right: 12px solid transparent;
-            border-top: 22px solid #facc15;
-            z-index: 12;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 28px solid #ef4444;
+            z-index: 15;
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+        }
+
+        .spin-wheel-pointer::after {
+            content: '';
+            position: absolute;
+            top: -29px;
+            left: -16px;
+            width: 32px;
+            height: 5px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #fde047, #f59e0b);
         }
 
         .spin-wheel-disc {
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            border: 5px solid #4c1d95;
-            box-shadow: 0 10px 25px rgba(76, 29, 149, 0.28);
+            border: 3px solid #fef08a;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.45);
             transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
             position: relative;
             overflow: hidden;
-            background: #4c1d95;
+            background: #1e1b4b;
         }
 
         .spin-wheel-svg {
@@ -445,12 +536,12 @@
 
         .spin-slice-text {
             fill: #ffffff;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 800;
             text-anchor: middle;
             dominant-baseline: central;
             paint-order: stroke;
-            stroke: rgba(15, 23, 42, 0.55);
+            stroke: rgba(0, 0, 0, 0.75);
             stroke-width: 2.5px;
             stroke-linejoin: round;
         }
@@ -460,31 +551,96 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 56px;
-            height: 56px;
+            width: 68px;
+            height: 68px;
             border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid #6d28d9;
-            color: #1e1b4b;
-            font-size: 11px;
-            font-weight: 800;
+            background: radial-gradient(circle at 30% 30%, #fef08a, #facc15 45%, #d97706 95%);
+            border: 4px solid #fffbeb;
+            color: #4c1d95;
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 10;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
-            pointer-events: none;
+            z-index: 12;
+            box-shadow: 0 0 0 3px #b45309, 0 6px 15px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .spin-wheel-center:active {
+            transform: translate(-50%, -50%) scale(0.93);
         }
 
         .spin-status-box {
-            background: #f9fafb;
-            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(250, 204, 21, 0.3);
             border-radius: 12px;
-            padding: 10px 12px;
+            padding: 9px 12px;
             font-size: 11px;
-            color: var(--text-light);
-            margin-bottom: 12px;
+            color: #e2e8f0;
+            margin-bottom: 10px;
             line-height: 1.5;
+        }
+
+        .spin-now-cta-btn {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 999px;
+            border: 2px solid #f0abfc;
+            background: linear-gradient(180deg, #c026d3 0%, #7e22ce 50%, #581c87 100%);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(192, 38, 211, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .spin-now-cta-btn:hover:not(:disabled) {
+            box-shadow: 0 0 25px rgba(232, 121, 249, 0.95);
+        }
+
+        .spin-now-cta-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .spin-now-cta-btn .arrows {
+            color: #fde047;
+            font-weight: 900;
+        }
+
+        .active-discount-banner {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .active-discount-banner.show {
+            display: flex;
+        }
+
+        .price-old-strike {
+            text-decoration: line-through;
+            color: #9ca3af;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 4px;
         }
 
         /* Lucky Draw */
@@ -2397,26 +2553,33 @@
     <div id="daily-spin-popup" class="feature-popup-backdrop" role="dialog" aria-modal="true" aria-label="Daily Spin Popup">
         <div class="feature-popup-card">
             <div class="feature-popup-header">
-                <h3><i class="fas fa-dharmachakra"></i> Top-Up Spin Wheel</h3>
+                <h3><i class="fas fa-crown" style="color:#facc15;"></i> Lucky Spin Wheel</h3>
                 <button type="button" class="feature-popup-close" onclick="closeDailySpinPopup()" aria-label="Close">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
             <div class="feature-popup-body">
+                <div class="spin-hero-banner">
+                    <i class="fas fa-crown spin-crown-icon"></i>
+                    <div class="spin-hero-title">SPIN WHEEL</div>
+                    <div class="spin-hero-subtitle">⭐ Spin &amp; Win Exciting Rewards! ⭐</div>
+                </div>
+
                 <div class="spin-status-box" id="spin-eligibility-status">
                     নিয়ম: ১টি সফল টপ-আপ নিলে ১টি স্পিন করতে পারবেন।
                 </div>
 
                 <div class="spin-wheel-stage">
+                    <div class="spin-rim-bulbs" id="spin-rim-bulbs"></div>
                     <div class="spin-wheel-pointer"></div>
                     <div class="spin-wheel-disc" id="spin-wheel-disc">
                         <svg id="spin-wheel-svg" class="spin-wheel-svg" viewBox="0 0 260 260" aria-hidden="true"></svg>
                     </div>
-                    <div class="spin-wheel-center">SPIN</div>
+                    <button type="button" class="spin-wheel-center" onclick="handleDailySpin()">SPIN</button>
                 </div>
 
-                <button type="button" id="execute-spin-btn" class="btn-primary" onclick="handleDailySpin()">
-                    <i class="fas fa-sync-alt"></i> Spin Now
+                <button type="button" id="execute-spin-btn" class="spin-now-cta-btn" onclick="handleDailySpin()">
+                    <span class="arrows">&raquo;</span> Spin Now <span class="arrows">&raquo;</span>
                 </button>
             </div>
         </div>
@@ -2573,6 +2736,10 @@
                     <div class="step-header">
                         <div class="step-num">1</div>
                         <h3>Select Package</h3>
+                    </div>
+                    <div id="active-spin-discount-banner" class="active-discount-banner">
+                        <span><i class="fas fa-tags" style="margin-right:5px;"></i> স্পিন ডিসকাউন্ট চালু আছে (<b id="active-spin-discount-pct">0%</b> ছাড়)!</span>
+                        <span style="background:rgba(255,255,255,0.22);padding:2px 7px;border-radius:999px;font-size:10px;">১ অর্ডারের জন্য</span>
                     </div>
                     <div id="product-loader" class="loader hidden"><i class="fas fa-spinner"></i></div>
                     <div class="product-grid" id="products-grid"></div>
@@ -3344,16 +3511,74 @@
         });
 
         /* ---------------------------------------------------------
-           C. SPIN WHEEL & AUTOMATIC LUCKY DRAW
+           C. SPIN WHEEL (WEEKLY, MONTHLY & AUTO DISCOUNT) & LUCKY DRAW
            --------------------------------------------------------- */
         const SPIN_WHEEL_SEGMENTS = [
-            { label: "৳2 বোনাস", color: "#ec4899", type: "balance", amount: 2, angle: 30 },
-            { label: "Lucky Draw", color: "#8b5cf6", type: "luckydraw_ticket", amount: 1, angle: 90 },
-            { label: "৳3 বোনাস", color: "#3b82f6", type: "balance", amount: 3, angle: 150 },
-            { label: "৳1 বোনাস", color: "#d97706", type: "balance", amount: 1, angle: 210 },
-            { label: "৳5 বোনাস", color: "#16a34a", type: "balance", amount: 5, angle: 270 },
-            { label: "Better Luck", color: "#7c3aed", type: "none", amount: 0, angle: 330 }
+            { label: "Weekly", line1: "Weekly", line2: "", icon: "💎", color: "#e11d48", type: "weekly", amount: 0, angle: 30 },
+            { label: "10% Discount", line1: "10%", line2: "Discount", icon: "💎", color: "#16a34a", type: "discount", amount: 10, angle: 90 },
+            { label: "Monthly", line1: "Monthly", line2: "", icon: "📅", color: "#0284c7", type: "monthly", amount: 0, angle: 150 },
+            { label: "15% Discount", line1: "15%", line2: "Discount", icon: "🏷️", color: "#ea580c", type: "discount", amount: 15, angle: 210 },
+            { label: "20% Discount", line1: "20%", line2: "Discount", icon: "💎", color: "#7e22ce", type: "discount", amount: 20, angle: 270 },
+            { label: "Better Luck", line1: "Better Luck", line2: "", icon: "💎", color: "#1d4ed8", type: "none", amount: 0, angle: 330 }
         ];
+
+        let activeUserSpinDiscountPercent = 0;
+
+        function getDiscountedPrice(originalPrice) {
+            const base = Math.max(0, Number(originalPrice) || 0);
+            const pct = Math.max(0, Math.min(90, Number(activeUserSpinDiscountPercent) || 0));
+            if (pct <= 0) return base;
+            return Math.max(1, Math.round(base - (base * pct / 100)));
+        }
+
+        function updateSpinDiscountUI() {
+            const banner = document.getElementById('active-spin-discount-banner');
+            const pctEl = document.getElementById('active-spin-discount-pct');
+            if (banner && pctEl) {
+                if (activeUserSpinDiscountPercent > 0) {
+                    pctEl.textContent = `${activeUserSpinDiscountPercent}%`;
+                    banner.classList.add('show');
+                } else {
+                    banner.classList.remove('show');
+                }
+            }
+            // Refresh rendered product cards if topup page is open
+            const grid = document.getElementById('products-grid');
+            if (grid) {
+                grid.querySelectorAll('.product-card').forEach(card => {
+                    if (card.classList.contains('out-of-stock')) return;
+                    const basePrice = Number(card.dataset.basePrice || 0);
+                    if (!basePrice) return;
+                    const finalPrice = getDiscountedPrice(basePrice);
+                    const priceSpan = card.querySelector('.price');
+                    if (priceSpan) {
+                        if (activeUserSpinDiscountPercent > 0 && finalPrice < basePrice) {
+                            priceSpan.innerHTML = `<span class="price-old-strike">৳${basePrice}</span>৳${finalPrice}`;
+                        } else {
+                            priceSpan.textContent = `৳${basePrice}`;
+                        }
+                    }
+                    if (selectedProduct && selectedProduct.id === card.dataset.productId) {
+                        selectedProduct.basePrice = basePrice;
+                        selectedProduct.price = finalPrice;
+                    }
+                });
+            }
+        }
+
+        async function consumeActiveSpinDiscountIfAny() {
+            if (!currentUser || activeUserSpinDiscountPercent <= 0) return;
+            const prevDiscount = activeUserSpinDiscountPercent;
+            activeUserSpinDiscountPercent = 0;
+            updateSpinDiscountUI();
+            try {
+                await db.collection('users').doc(currentUser.uid).update({
+                    activeSpinDiscount: 0,
+                    lastConsumedDiscount: prevDiscount,
+                    lastConsumedDiscountAt: new Date()
+                });
+            } catch (e) {}
+        }
 
         function polarToCartesian(cx, cy, r, angleInDegrees) {
             const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
@@ -3375,7 +3600,23 @@
             ].join(" ");
         }
 
+        function renderSpinRimBulbs() {
+            const bulbsContainer = document.getElementById('spin-rim-bulbs');
+            if (!bulbsContainer || bulbsContainer.children.length > 0) return;
+            const totalBulbs = 24;
+            const radius = 133;
+            for (let i = 0; i < totalBulbs; i++) {
+                const deg = (360 / totalBulbs) * i;
+                const bulb = document.createElement('span');
+                bulb.className = 'spin-bulb';
+                bulb.style.setProperty('--bulb-pos', `rotate(${deg}deg) translateY(-${radius}px)`);
+                bulb.style.transform = `rotate(${deg}deg) translateY(-${radius}px)`;
+                bulbsContainer.appendChild(bulb);
+            }
+        }
+
         function renderSpinWheelLabels() {
+            renderSpinRimBulbs();
             const svgEl = document.getElementById('spin-wheel-svg');
             if (!svgEl) return;
 
@@ -3388,11 +3629,19 @@
                 const endAngle = startAngle + sliceAngle;
                 const midAngle = startAngle + (sliceAngle / 2);
                 const pathD = describeWheelSlice(cx, cy, r, startAngle, endAngle);
-                const labelPos = polarToCartesian(cx, cy, 82, midAngle);
-                const rotateDeg = midAngle > 180 ? midAngle + 90 : midAngle - 90;
 
-                markup += `<path d="${pathD}" fill="${seg.color}" stroke="#ffffff" stroke-width="1.5"></path>`;
-                markup += `<text x="${labelPos.x.toFixed(2)}" y="${labelPos.y.toFixed(2)}" class="spin-slice-text" transform="rotate(${rotateDeg.toFixed(1)}, ${labelPos.x.toFixed(2)}, ${labelPos.y.toFixed(2)})">${escapeLeaderboardText(seg.label)}</text>`;
+                const iconPos = polarToCartesian(cx, cy, 98, midAngle);
+                const textPos = polarToCartesian(cx, cy, 66, midAngle);
+
+                markup += `<path d="${pathD}" fill="${seg.color}" stroke="#fef08a" stroke-width="2"></path>`;
+                markup += `<text x="${iconPos.x.toFixed(2)}" y="${iconPos.y.toFixed(2)}" font-size="18" text-anchor="middle" dominant-baseline="central" transform="rotate(${midAngle.toFixed(1)}, ${iconPos.x.toFixed(2)}, ${iconPos.y.toFixed(2)})">${seg.icon}</text>`;
+
+                if (seg.line2) {
+                    markup += `<text x="${textPos.x.toFixed(2)}" y="${(textPos.y - 6).toFixed(2)}" class="spin-slice-text" transform="rotate(${midAngle.toFixed(1)}, ${textPos.x.toFixed(2)}, ${textPos.y.toFixed(2)})">${escapeLeaderboardText(seg.line1)}</text>`;
+                    markup += `<text x="${textPos.x.toFixed(2)}" y="${(textPos.y + 7).toFixed(2)}" class="spin-slice-text" transform="rotate(${midAngle.toFixed(1)}, ${textPos.x.toFixed(2)}, ${textPos.y.toFixed(2)})">${escapeLeaderboardText(seg.line2)}</text>`;
+                } else {
+                    markup += `<text x="${textPos.x.toFixed(2)}" y="${textPos.y.toFixed(2)}" class="spin-slice-text" transform="rotate(${midAngle.toFixed(1)}, ${textPos.x.toFixed(2)}, ${textPos.y.toFixed(2)})">${escapeLeaderboardText(seg.line1)}</text>`;
+                }
             });
 
             svgEl.innerHTML = markup;
@@ -3526,10 +3775,13 @@
                                 lastSpinPrize: prize.label,
                                 lastSpinAt: new Date()
                             };
-                            if (prize.type === 'balance' && prize.amount > 0) {
-                                updates.balance = (Number(fData.balance) || 0) + Number(prize.amount);
-                            } else if (prize.type === 'luckydraw_ticket') {
-                                updates.luckyDrawBonusEntries = (Number(fData.luckyDrawBonusEntries) || 0) + 1;
+                            if (prize.type === 'discount' && prize.amount > 0) {
+                                updates.activeSpinDiscount = Number(prize.amount);
+                                updates.activeSpinDiscountUpdatedAt = new Date();
+                            } else if (prize.type === 'weekly' || prize.type === 'monthly') {
+                                updates.wonMembershipReward = prize.label;
+                                updates.wonMembershipStatus = 'pending';
+                                updates.wonMembershipAt = new Date();
                             }
                             tx.update(userRef, updates);
                         });
@@ -3544,23 +3796,39 @@
                             createdAt: new Date()
                         });
 
-                        if (prize.type === 'luckydraw_ticket') {
-                            await recordLuckyDrawEntry({
+                        if (prize.type === 'discount' && prize.amount > 0) {
+                            activeUserSpinDiscountPercent = Number(prize.amount);
+                            updateSpinDiscountUI();
+                        } else if (prize.type === 'weekly' || prize.type === 'monthly') {
+                            await db.collection('orders').add({
                                 userId: currentUser.uid,
-                                userEmail: currentUser.email || '',
-                                source: 'Top-Up Spin Reward',
-                                orderId: 'SPIN-' + Date.now(),
-                                amount: 0
+                                userName: currentUser.email,
+                                userEmail: currentUser.email,
+                                gameName: 'Spin Wheel Reward',
+                                gameId: 'spin_reward',
+                                playerId: 'Spin Winner',
+                                productName: `${prize.label} Membership (Free Spin Win)`,
+                                price: 0,
+                                type: 'spin_reward',
+                                status: 'pending',
+                                date: new Date()
                             });
                         }
 
                         isSpinningWheel = false;
                         refreshSpinPopupUI();
 
+                        let rewardSubText = '১টি স্পিন ক্রেডিট ব্যবহৃত হয়েছে এবং রেকর্ড ডাটাবেসে সেভ করা হয়েছে।';
+                        if (prize.type === 'discount') {
+                            rewardSubText = `সব প্যাকেজের প্রাইজে অটোমেটিক <b>${prize.amount}% ডিসকাউন্ট</b> চালু হয়ে গেছে! পরবর্তী ১টি টপ-আপ অর্ডার করার পর এই ডিসকাউন্ট অটোমেটিক বন্ধ হয়ে যাবে।`;
+                        } else if (prize.type === 'weekly' || prize.type === 'monthly') {
+                            rewardSubText = `আপনার <b>${prize.label}</b> পুরস্কারটি My Orders-এ যুক্ত হয়েছে। অ্যাডমিন দ্রুত ডেলিভারি দিয়ে দেবেন।`;
+                        }
+
                         Swal.fire({
                             icon: prize.type === 'none' ? 'info' : 'success',
                             title: prize.type === 'none' ? 'স্পিন সম্পন্ন!' : 'অভিনন্দন!',
-                            html: `আপনি পেয়েছেন: <b>${prize.label}</b><br><span style="font-size:11px;color:#6b7280;">১টি স্পিন ক্রেডিট ব্যবহৃত হয়েছে এবং রেকর্ড ডাটাবেসে সেভ করা হয়েছে।</span>`,
+                            html: `আপনি পেয়েছেন: <b>${prize.label}</b><br><span style="font-size:11px;color:#6b7280;">${rewardSubText}</span>`,
                             confirmButtonColor: '#6d28d9'
                         });
                     } catch (saveErr) {
@@ -4640,6 +4908,8 @@
                 calculateUserStats(user.uid);
             } else {
                 currentUser = null;
+                activeUserSpinDiscountPercent = 0;
+                updateSpinDiscountUI();
                 document.getElementById('header-balance-container').style.display = 'none';
                 document.getElementById('header-avatar').innerHTML = '<i class="fas fa-user"></i>';
                 const refInput = document.getElementById('ref-link-input');
@@ -4658,6 +4928,8 @@
                     const userName = data.name || "User";
                     document.getElementById('header-balance').innerText = userBalance;
                     document.getElementById('topup-balance-display').innerText = userBalance.toFixed(2);
+                    activeUserSpinDiscountPercent = Math.max(0, Number(data.activeSpinDiscount) || 0);
+                    updateSpinDiscountUI();
 
                     const imgEl = document.getElementById('acc-profile-img');
                     const initialEl = document.getElementById('profile-initial');
@@ -5152,22 +5424,31 @@
                                 <span class="name">${prod.name}</span>
                                 <span class="price">Stock Out</span>`;
                         } else {
+                            const basePrice = parseInt(prod.price);
+                            const finalPrice = getDiscountedPrice(basePrice);
+                            card.dataset.basePrice = String(basePrice);
                             card.removeAttribute('aria-disabled');
-                            card.onclick = () => selectProduct(card, prod.name, prod.price, doc.id);
+                            card.onclick = () => selectProduct(card, prod.name, basePrice, doc.id);
+                            const priceMarkup = (activeUserSpinDiscountPercent > 0 && finalPrice < basePrice)
+                                ? `<span class="price-old-strike">৳${basePrice}</span>৳${finalPrice}`
+                                : `৳${basePrice}`;
                             card.innerHTML = `
                                 <span class="name">${prod.name}</span>
-                                <span class="price">৳${prod.price}</span>`;
+                                <span class="price">${priceMarkup}</span>`;
                         }
                         grid.appendChild(card);
                     });
+                    updateSpinDiscountUI();
                 });
         }
 
-        function selectProduct(element, name, price, id) {
+        function selectProduct(element, name, basePrice, id) {
             if (element.classList.contains('out-of-stock')) return;
             document.querySelectorAll('.product-card').forEach(el => el.classList.remove('selected'));
             element.classList.add('selected');
-            selectedProduct = { id: id, name: name, price: parseInt(price) };
+            const orig = parseInt(basePrice);
+            const finalPrice = getDiscountedPrice(orig);
+            selectedProduct = { id: id, name: name, basePrice: orig, price: finalPrice };
         }
 
         function selectPaymentOption(option) {
@@ -5287,6 +5568,7 @@
                     orderId: orderRef.id,
                     amount: selectedProduct.price
                 });
+                await consumeActiveSpinDiscountIfAny();
                 Swal.fire('Success', 'Voucher Purchased! Check History for Code.', 'success');
                 showSec('home');
             } catch (e) {
@@ -5318,6 +5600,7 @@
                         orderId: orderRef ? orderRef.id : '',
                         amount: selectedProduct.price
                     });
+                    await consumeActiveSpinDiscountIfAny();
                     Swal.fire('Success', 'Order Placed Successfully!', 'success');
                     showSec('home');
                 })
