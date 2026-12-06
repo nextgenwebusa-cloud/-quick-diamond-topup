@@ -3514,13 +3514,32 @@
            C. SPIN WHEEL (WEEKLY, MONTHLY & AUTO DISCOUNT) & LUCKY DRAW
            --------------------------------------------------------- */
         const SPIN_WHEEL_SEGMENTS = [
-            { label: "Weekly", line1: "Weekly", line2: "", icon: "💎", color: "#e11d48", type: "weekly", amount: 0, angle: 30 },
-            { label: "10% Discount", line1: "10%", line2: "Discount", icon: "💎", color: "#16a34a", type: "discount", amount: 10, angle: 90 },
-            { label: "Monthly", line1: "Monthly", line2: "", icon: "📅", color: "#0284c7", type: "monthly", amount: 0, angle: 150 },
-            { label: "15% Discount", line1: "15%", line2: "Discount", icon: "🏷️", color: "#ea580c", type: "discount", amount: 15, angle: 210 },
-            { label: "20% Discount", line1: "20%", line2: "Discount", icon: "💎", color: "#7e22ce", type: "discount", amount: 20, angle: 270 },
-            { label: "Better Luck", line1: "Better Luck", line2: "", icon: "💎", color: "#1d4ed8", type: "none", amount: 0, angle: 330 }
+            { label: "Try Again", line1: "Try Again", line2: "", icon: "🔄", color: "#1d4ed8", type: "none", amount: 0, angle: 30 },
+            { label: "15% Discount", line1: "15%", line2: "Discount", icon: "🏷️", color: "#16a34a", type: "discount", amount: 15, angle: 90 },
+            { label: "Weekly", line1: "Weekly", line2: "", icon: "💎", color: "#e11d48", type: "weekly", amount: 0, angle: 150 },
+            { label: "20% Discount", line1: "20%", line2: "Discount", icon: "💎", color: "#7e22ce", type: "discount", amount: 20, angle: 210 },
+            { label: "Monthly", line1: "Monthly", line2: "", icon: "👑", color: "#0284c7", type: "monthly", amount: 0, angle: 270 },
+            { label: "25% Discount", line1: "25%", line2: "Discount", icon: "🔥", color: "#ea580c", type: "discount", amount: 25, angle: 330 }
         ];
+
+        function pickSpinSegmentByMilestone(nextSpinNumber) {
+            // 5th spin -> 15% Discount, 10th -> 20% Discount, 15th -> 25% Discount, 20th -> Weekly, 50th -> Monthly, all others -> Try Again
+            let targetLabel = "Try Again";
+            if (nextSpinNumber === 5) {
+                targetLabel = "15% Discount";
+            } else if (nextSpinNumber === 10) {
+                targetLabel = "20% Discount";
+            } else if (nextSpinNumber === 15) {
+                targetLabel = "25% Discount";
+            } else if (nextSpinNumber === 20) {
+                targetLabel = "Weekly";
+            } else if (nextSpinNumber === 50) {
+                targetLabel = "Monthly";
+            }
+            const idx = SPIN_WHEEL_SEGMENTS.findIndex(s => s.label === targetLabel);
+            const safeIdx = idx >= 0 ? idx : 0;
+            return { prize: SPIN_WHEEL_SEGMENTS[safeIdx], index: safeIdx };
+        }
 
         let activeUserSpinDiscountPercent = 0;
 
@@ -3742,8 +3761,8 @@
                 isSpinningWheel = true;
                 if (spinBtn) spinBtn.disabled = true;
 
-                const chosenIndex = Math.floor(Math.random() * SPIN_WHEEL_SEGMENTS.length);
-                const prize = SPIN_WHEEL_SEGMENTS[chosenIndex];
+                const nextSpinNumber = (Number(quota.usedSpins) || 0) + 1;
+                const { prize } = pickSpinSegmentByMilestone(nextSpinNumber);
                 const extraSpins = 5 * 360;
                 const targetMod = (360 - prize.angle) % 360;
                 const currentMod = currentSpinRotation % 360;
@@ -3799,38 +3818,76 @@
                         if (prize.type === 'discount' && prize.amount > 0) {
                             activeUserSpinDiscountPercent = Number(prize.amount);
                             updateSpinDiscountUI();
-                        } else if (prize.type === 'weekly' || prize.type === 'monthly') {
-                            await db.collection('orders').add({
-                                userId: currentUser.uid,
-                                userName: currentUser.email,
-                                userEmail: currentUser.email,
-                                gameName: 'Spin Wheel Reward',
-                                gameId: 'spin_reward',
-                                playerId: 'Spin Winner',
-                                productName: `${prize.label} Membership (Free Spin Win)`,
-                                price: 0,
-                                type: 'spin_reward',
-                                status: 'pending',
-                                date: new Date()
-                            });
                         }
 
                         isSpinningWheel = false;
                         refreshSpinPopupUI();
 
-                        let rewardSubText = '১টি স্পিন ক্রেডিট ব্যবহৃত হয়েছে এবং রেকর্ড ডাটাবেসে সেভ করা হয়েছে।';
-                        if (prize.type === 'discount') {
-                            rewardSubText = `সব প্যাকেজের প্রাইজে অটোমেটিক <b>${prize.amount}% ডিসকাউন্ট</b> চালু হয়ে গেছে! পরবর্তী ১টি টপ-আপ অর্ডার করার পর এই ডিসকাউন্ট অটোমেটিক বন্ধ হয়ে যাবে।`;
-                        } else if (prize.type === 'weekly' || prize.type === 'monthly') {
-                            rewardSubText = `আপনার <b>${prize.label}</b> পুরস্কারটি My Orders-এ যুক্ত হয়েছে। অ্যাডমিন দ্রুত ডেলিভারি দিয়ে দেবেন।`;
-                        }
+                        if (prize.type === 'weekly' || prize.type === 'monthly') {
+                            closeDailySpinPopup();
+                            const { value: enteredUid } = await Swal.fire({
+                                icon: 'success',
+                                title: `অভিনন্দন! আপনি ${prize.label} জিতেছেন 🎉`,
+                                html: `<p style="font-size:12px;color:#4b5563;margin-bottom:8px;">আপনার <b>${prize.label} Membership</b> ডেলিভারি পেতে নিচে আপনার সঠিক <b>Free Fire Player ID (UID)</b> দিন:</p>`,
+                                input: 'text',
+                                inputPlaceholder: 'Player ID (UID) লিখুন...',
+                                confirmButtonText: 'অর্ডার সাবমিট করুন',
+                                confirmButtonColor: '#6d28d9',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                inputValidator: (val) => {
+                                    if (!val || !val.trim()) {
+                                        return 'অনুগ্রহ করে আপনার সঠিক Player ID (UID) লিখুন!';
+                                    }
+                                    if (val.trim().length < 5) {
+                                        return 'সঠিক Player ID (UID) দিন!';
+                                    }
+                                }
+                            });
 
-                        Swal.fire({
-                            icon: prize.type === 'none' ? 'info' : 'success',
-                            title: prize.type === 'none' ? 'স্পিন সম্পন্ন!' : 'অভিনন্দন!',
-                            html: `আপনি পেয়েছেন: <b>${prize.label}</b><br><span style="font-size:11px;color:#6b7280;">${rewardSubText}</span>`,
-                            confirmButtonColor: '#6d28d9'
-                        });
+                            const finalPlayerId = (enteredUid || 'Spin Winner').trim();
+                            await db.collection('orders').add({
+                                userId: currentUser.uid,
+                                userName: currentUser.email,
+                                userEmail: currentUser.email,
+                                gameName: 'Free fire (Spin Reward)',
+                                gameId: 'spin_reward',
+                                playerId: finalPlayerId,
+                                productName: `${prize.label} Membership (Free Spin)`,
+                                price: 0,
+                                type: 'uid',
+                                status: 'pending',
+                                date: new Date()
+                            });
+
+                            await db.collection('users').doc(currentUser.uid).update({
+                                wonMembershipPlayerId: finalPlayerId
+                            });
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'অর্ডার সফলভাবে যুক্ত হয়েছে!',
+                                html: `<b>${prize.label} Membership</b> আপনার <b>ID: ${finalPlayerId}</b>-তে পাঠানোর জন্য <b>My Orders</b>-এ যুক্ত হয়েছে।`,
+                                confirmButtonText: 'My Orders দেখুন',
+                                confirmButtonColor: '#6d28d9'
+                            }).then(() => {
+                                showSec('history');
+                            });
+                        } else {
+                            let rewardSubText = '১টি স্পিন ক্রেডিট ব্যবহৃত হয়েছে এবং রেকর্ড ডাটাবেসে সেভ করা হয়েছে।';
+                            if (prize.type === 'none') {
+                                rewardSubText = 'এবার <b>Try Again</b> পড়েছে! আরও টপ-আপ করে স্পিন করতে থাকুন—পরবর্তী মাইলস্টোনে ডিসকাউন্ট ও মেম্বারশিপ জিতে নিন!';
+                            } else if (prize.type === 'discount') {
+                                rewardSubText = `সব প্যাকেজের প্রাইজে অটোমেটিক <b>${prize.amount}% ডিসকাউন্ট</b> চালু হয়ে গেছে! পরবর্তী ১টি টপ-আপ অর্ডার করার পর এই ডিসকাউন্ট অটোমেটিক বন্ধ হয়ে যাবে।`;
+                            }
+
+                            Swal.fire({
+                                icon: prize.type === 'none' ? 'info' : 'success',
+                                title: prize.type === 'none' ? 'Try Again!' : 'অভিনন্দন!',
+                                html: `আপনি পেয়েছেন: <b>${prize.label}</b><br><span style="font-size:11px;color:#6b7280;">${rewardSubText}</span>`,
+                                confirmButtonColor: '#6d28d9'
+                            });
+                        }
                     } catch (saveErr) {
                         isSpinningWheel = false;
                         refreshSpinPopupUI();
@@ -5734,8 +5791,13 @@
             if (!currentUser) return;
             list.innerHTML = '<div style="text-align:center;padding:30px;"><i class="fas fa-spinner fa-spin" style="color:var(--primary);font-size:22px;"></i></div>';
 
-            db.collection('orders').where('userId', '==', currentUser.uid).limit(50).get()
-                .then(snapshot => {
+            if (window.__historyUnsubscribe) {
+                window.__historyUnsubscribe();
+                window.__historyUnsubscribe = null;
+            }
+
+            window.__historyUnsubscribe = db.collection('orders').where('userId', '==', currentUser.uid)
+                .onSnapshot(snapshot => {
                     if (snapshot.empty) {
                         list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-light);">No orders found</div>`;
                         return;
@@ -5744,8 +5806,8 @@
                     const orders = [];
                     snapshot.forEach(doc => orders.push({ id: doc.id, ...doc.data() }));
                     orders.sort((a, b) => {
-                        const timeA = a.date?.toDate ? a.date.toDate().getTime() : (a.date ? new Date(a.date).getTime() : 0);
-                        const timeB = b.date?.toDate ? b.date.toDate().getTime() : (b.date ? new Date(b.date).getTime() : 0);
+                        const timeA = a.date?.toDate ? a.date.toDate().getTime() : (a.date?.seconds ? a.date.seconds * 1000 : (a.date ? new Date(a.date).getTime() : 0));
+                        const timeB = b.date?.toDate ? b.date.toDate().getTime() : (b.date?.seconds ? b.date.seconds * 1000 : (b.date ? new Date(b.date).getTime() : 0));
                         return timeB - timeA;
                     });
 
@@ -5793,8 +5855,7 @@
                                 </div>
                             </div>`;
                     });
-                })
-                .catch(() => {
+                }, () => {
                     list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger);">অর্ডার লোড করতে সমস্যা হয়েছে।</div>`;
                 });
         }
