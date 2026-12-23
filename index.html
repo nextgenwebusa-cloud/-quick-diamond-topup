@@ -2763,7 +2763,11 @@
                     </div>
                     <div class="form-group">
                         <label id="account-label">Player ID</label>
-                        <input type="text" id="game-player-id" class="form-input" placeholder="Enter Player ID">
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input type="text" id="game-player-id" class="form-input" placeholder="Enter Player ID">
+                            <button type="button" id="btn-check-uid" onclick="checkPlayerUidName()" style="padding:12px 14px;border-radius:12px;border:1px solid var(--primary);background:#f3e8ff;color:var(--primary);font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;">Check Name</button>
+                        </div>
+                        <div id="uid-checker-result" style="margin-top:8px;font-size:11.5px;color:var(--text-light);display:none;"></div>
                     </div>
                 </div>
 
@@ -5401,6 +5405,49 @@
             return false;
         }
 
+        async function checkPlayerUidName() {
+            const inp = document.getElementById('game-player-id');
+            const box = document.getElementById('uid-checker-result');
+            const btn = document.getElementById('btn-check-uid');
+            const uid = (inp?.value || '').replace(/\D/g, '');
+            if (!box || !btn) return;
+            if (uid.length < 5) {
+                box.style.display = 'block';
+                box.style.color = '#dc2626';
+                box.textContent = 'সঠিক সংখ্যায় UID দিন (কমপক্ষে ৫ ডিজিট)।';
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Checking...';
+            box.style.display = 'block';
+            box.style.color = '#4b5563';
+            box.textContent = 'প্লেয়ার তথ্য খোঁজা হচ্ছে...';
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 70000);
+            try {
+                const res = await fetch(`https://auraffxserverinfocheckerapi.onrender.com/api/player?uid=${encodeURIComponent(uid)}`, {
+                    headers: { Accept: 'application/json' },
+                    signal: ctrl.signal
+                });
+                const data = await res.json().catch(() => null);
+                if (res.status === 429) throw new Error('High traffic. Please wait 3 seconds and retry.');
+                if (!res.ok || !data || data.success === false) throw new Error(data?.error || 'Player record not found.');
+                const p = data.player || data;
+                const name = p.name || p.nickname || 'Unknown';
+                const lvl = (p.level !== undefined && p.level !== null && p.level !== '') ? p.level : '-';
+                const region = String(p.region_name || p.region || '-').toUpperCase();
+                box.style.color = '#15803d';
+                box.textContent = `নাম: ${name} | Level: ${lvl} | Region: ${region}`;
+            } catch (e) {
+                box.style.color = '#dc2626';
+                box.textContent = e.name === 'AbortError' ? 'সার্ভার রেসপন্স করতে দেরি করছে, আবার চেষ্টা করুন।' : (e.message || 'তথ্য পাওয়া যায়নি।');
+            } finally {
+                clearTimeout(timer);
+                btn.disabled = false;
+                btn.textContent = 'Check Name';
+            }
+        }
+
         function openTopUpPage(gameId, gameName, gameImg) {
             selectedGameId = gameId;
             selectedGameName = gameName;
@@ -5422,12 +5469,20 @@
             const playerInput = document.getElementById('game-player-id');
             const howToOrderWrapper = document.getElementById('how-to-order-wrapper');
 
+            const checkBtn = document.getElementById('btn-check-uid');
+            const checkRes = document.getElementById('uid-checker-result');
+            if (checkRes) {
+                checkRes.style.display = 'none';
+                checkRes.textContent = '';
+            }
             if (selectedGameType === 'code') {
                 playerSection.style.display = 'none';
+                if (checkBtn) checkBtn.style.display = 'none';
                 document.getElementById('topup-sub-title').innerText = gameName + " (Instant Voucher)";
                 if (howToOrderWrapper) howToOrderWrapper.style.display = 'none';
             } else if (selectedGameType === 'subscription') {
                 playerSection.style.display = 'block';
+                if (checkBtn) checkBtn.style.display = 'none';
                 accountLabel.innerText = 'Gmail Address';
                 playerInput.type = 'email';
                 playerInput.placeholder = 'আপনার জিমেইল অ্যাড্রেস লিখুন (example@gmail.com)';
@@ -5435,6 +5490,7 @@
                 if (howToOrderWrapper) howToOrderWrapper.style.display = 'none';
             } else {
                 playerSection.style.display = 'block';
+                if (checkBtn) checkBtn.style.display = 'inline-flex';
                 accountLabel.innerText = 'Player ID';
                 playerInput.type = 'text';
                 playerInput.placeholder = 'Enter Player ID';
