@@ -2515,6 +2515,47 @@
         }
 
                 .hidden { display: none !important; }
+
+        .bonus-spin-card {
+            position: relative;
+            background: linear-gradient(160deg, #2e1065 0%, #4c1d95 55%, #1e1b4b 100%) !important;
+            border-color: #f59e0b !important;
+            box-shadow: 0 6px 16px rgba(76, 29, 149, 0.25), 0 0 0 1px rgba(250, 204, 21, 0.35) !important;
+        }
+        .bonus-spin-card p {
+            background: #ffffff;
+            color: #1e1b4b !important;
+        }
+        .bonus-spin-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: linear-gradient(135deg, #facc15, #ea580c);
+            color: #1e1b4b;
+            font-size: 8px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 5px;
+            letter-spacing: 0.4px;
+            z-index: 2;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+        .bonus-spin-logo-wrap {
+            width: 100%;
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.28), rgba(15, 23, 42, 0.65) 75%);
+        }
+        .bonus-spin-logo-svg {
+            width: 84%;
+            height: 84%;
+            filter: drop-shadow(0 4px 10px rgba(250, 204, 21, 0.45));
+        }
     </style>
 </head>
 <body>
@@ -2677,16 +2718,7 @@
                     </a>
                 </div>
 
-                <div class="gamify-trigger-grid">
-                    <button type="button" class="gamify-trigger-btn gamify-spin-btn" onclick="openDailySpinPopup()">
-                        <i class="fas fa-dharmachakra fa-spin" style="animation-duration:6s;"></i>
-                        <span>Daily Spin</span>
-                    </button>
-                    <button type="button" class="gamify-trigger-btn gamify-luckydraw-btn" onclick="openLuckyDrawPopup()">
-                        <i class="fas fa-gift"></i>
-                        <span>Lucky Draw</span>
-                    </button>
-                </div>
+
 
                 <h2 class="section-title" id="regular-topup-title"></h2>
                 <div class="game-grid" id="services-list">
@@ -5206,6 +5238,41 @@
 
                         const catGrid = document.createElement('div');
                         catGrid.className = 'game-grid dynamic-cat-grid';
+                        const isBonusOfferCat = /bonus\s*offer|বোনাস\s*অফার/i.test(String(category.name || ''));
+                        if (isBonusOfferCat) {
+                            catGrid.innerHTML += `
+                                <div class="game-card bonus-spin-card" onclick="openDailySpinPopup()">
+                                    <span class="bonus-spin-badge">FOR FREE</span>
+                                    <div class="bonus-spin-logo-wrap">
+                                        <svg class="bonus-spin-logo-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                                            <defs>
+                                                <linearGradient id="spinGoldGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0%" stop-color="#fef08a"/>
+                                                    <stop offset="50%" stop-color="#f59e0b"/>
+                                                    <stop offset="100%" stop-color="#ea580c"/>
+                                                </linearGradient>
+                                                <linearGradient id="spinNeonGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0%" stop-color="#c084fc"/>
+                                                    <stop offset="100%" stop-color="#38bdf8"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <circle cx="60" cy="64" r="44" fill="#1e1b4b" stroke="url(#spinGoldGrad)" stroke-width="5"/>
+                                            <path d="M60 20 L60 64 L98 42 A44 44 0 0 0 60 20 Z" fill="#7e22ce"/>
+                                            <path d="M98 42 L60 64 L94 92 A44 44 0 0 0 98 42 Z" fill="#db2777"/>
+                                            <path d="M60 64 L22 86 A44 44 0 0 0 94 92 Z" fill="#0284c7"/>
+                                            <path d="M60 64 L26 36 A44 44 0 0 0 22 86 Z" fill="#0d9488"/>
+                                            <path d="M60 64 L60 20 A44 44 0 0 0 26 36 Z" fill="#eab308"/>
+                                            <circle cx="60" cy="64" r="14" fill="url(#spinGoldGrad)" stroke="#ffffff" stroke-width="3"/>
+                                            <circle cx="60" cy="64" r="5" fill="#4c1d95"/>
+                                            <path d="M44 20 L40 8 L53 14 L60 5 L67 14 L80 8 L76 20 Z" fill="url(#spinGoldGrad)" stroke="#fffbeb" stroke-width="1.5"/>
+                                            <polygon points="60,26 52,15 68,15" fill="#ef4444" stroke="#fef08a" stroke-width="1.5"/>
+                                            <circle cx="24" cy="24" r="3" fill="url(#spinNeonGrad)"/>
+                                            <circle cx="96" cy="24" r="3" fill="#fde047"/>
+                                        </svg>
+                                    </div>
+                                    <p>Free Spin</p>
+                                </div>`;
+                        }
                         category.games.forEach(item => {
                             catGrid.innerHTML += `
                                 <div class="game-card" onclick="openTopUpPage('${item.id}', '${item.name.replace(/'/g, "\\'")}', '${item.image}')">
