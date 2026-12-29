@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Bangla.gamer advertisement</title>
+<style>html,body{padding:0;margin:0;background:transparent;text-align:center;overflow:hidden}iframe{border:0;max-width:100%}</style>
+</head>
+<body>
+<script>
+(function () {
+  // Do not run third-party advertising on direct visits or in an unsandboxed frame.
+  if (window.top === window.self || window.origin !== 'null') return;
+  const slot = new URLSearchParams(window.location.search).get('slot');
+  const snippets = {"small": "<script>\n  atOptions = {\n    'key' : '471651208523d85142717d0177c55773',\n    'format' : 'iframe',\n    'height' : 50,\n    'width' : 320,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://bauval.org/22/471651208523d85142717d0177c55773\"><\/script>", "large": "<script>\n  atOptions = {\n    'key' : '1632e44c98c792e6b13e1ba43d8590f0',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://bauval.org/22/1632e44c98c792e6b13e1ba43d8590f0\"><\/script>", "native": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/35ccd6b31265735d1592ed641588dce9\"><\/script>\n<div id=\"container-35ccd6b31265735d1592ed641588dce9\"><\/div>"};
+  if (Object.prototype.hasOwnProperty.call(snippets, slot)) {
+    document.write(snippets[slot]);
+  }
+})();
+</script>
+</body>
+</html>
